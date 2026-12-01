@@ -40,12 +40,12 @@
   "devDependencies": {
     "@reef-knot/wallets-helpers": "*",
     "build-config": "*",
-    "viem": ">=2.56"
+    "viem": ">=2.58"
   },
   "peerDependencies": {
     "@reef-knot/wallets-helpers": "*",
     "@tanstack/react-query": "^5.29.0",
-    "viem": ">=2.56",
+    "viem": ">=2.58",
     "wagmi": ">=3.7"
   }
 }
