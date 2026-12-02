@@ -22,6 +22,10 @@ export const DAppBrowserInjected: WalletAdapterType = () => ({
   walletId: id,
   type: injected.type,
   autoConnectOnly: true,
-  detector: () => !!globalThis.window?.ethereum && isMobileOrTablet,
+  // Ledger Live has its own adapter, so this generic adapter ignores it.
+  detector: () =>
+    !!globalThis.window?.ethereum &&
+    !(globalThis.window.ethereum as { isLedgerLive?: boolean }).isLedgerLive &&
+    isMobileOrTablet,
   createConnectorFn: getDAppBrowserInjectedConnector(),
 });
