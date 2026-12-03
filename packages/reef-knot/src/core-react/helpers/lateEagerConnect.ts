@@ -21,10 +21,11 @@ export const startLateEagerConnect = ({
   eagerConnect,
 }: StartLateEagerConnectArgs) => {
   let isStopped = false;
+  let discoveryExpired = false;
   let isBusy = false;
   // A request came during another attempt. Try again after it.
   let retryAfterBusy = false;
-  // A request came during another connection. Try again when the wallet disconnects.
+  // Wait for the current connection to fail before trying again.
   let retryWhenDisconnected = false;
 
   // Do not interrupt a connection in progress or a modal that the user opened.
@@ -37,6 +38,7 @@ export const startLateEagerConnect = ({
       await fn();
     } finally {
       isBusy = false;
+      stopIfDiscoveryFinished();
     }
     if (retryAfterBusy) {
       retryAfterBusy = false;
@@ -64,12 +66,17 @@ export const startLateEagerConnect = ({
   // Run a late connection now, or postpone it until the current attempt ends or the wallet disconnects.
   function requestLateConnection() {
     if (isStopped) return;
+    if (config.state.status === 'connected') {
+      stop();
+      return;
+    }
     if (isBusy) {
       retryAfterBusy = true;
       return;
     }
     if (!canConnect()) {
       retryWhenDisconnected = true;
+      stopIfDiscoveryFinished();
       return;
     }
     void tryLateConnection();
@@ -78,17 +85,30 @@ export const startLateEagerConnect = ({
   const stopWatch = watchLateProviders({
     providersStore,
     onChange: requestLateConnection,
-    onStop: () => stop(),
+    onStop: () => {
+      discoveryExpired = true;
+      stopIfDiscoveryFinished();
+    },
   });
 
   const unsubscribeStatus = config.subscribe(
     (state) => state.status,
     (status) => {
+      if (status === 'connected') {
+        stop();
+        return;
+      }
       if (status !== 'disconnected' || !retryWhenDisconnected) return;
       retryWhenDisconnected = false;
       requestLateConnection();
     },
   );
+
+  function stopIfDiscoveryFinished() {
+    if (!discoveryExpired || isBusy || retryAfterBusy) return;
+    if (retryWhenDisconnected && config.state.status !== 'disconnected') return;
+    stop();
+  }
 
   function stop() {
     if (isStopped) return;

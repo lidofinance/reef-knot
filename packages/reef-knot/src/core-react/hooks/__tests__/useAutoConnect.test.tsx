@@ -325,14 +325,32 @@ describe('useAutoConnect', () => {
       expect(mocks.eagerConnect).toHaveBeenCalledOnce();
     });
 
-    it('retries when another connection fails', async () => {
+    it('retries when another connection fails after discovery ends', async () => {
       await mountBeforeLoad();
       await setStatus('reconnecting');
       await injectLateWallet();
+      await finishLoad();
+      await wait(1000);
       expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.listeners.size).toBe(0);
 
       await setStatus('disconnected');
       expect(mocks.eagerConnect).toHaveBeenCalledTimes(2);
+      expect(mocks.statusListeners.size).toBe(0);
+    });
+
+    it('cancels the retry on connection success after discovery ends', async () => {
+      await mountBeforeLoad();
+      await setStatus('connecting');
+      await injectLateWallet();
+      await finishLoad();
+      await wait(1000);
+
+      expect(mocks.statusListeners.size).toBe(1);
+      await setStatus('connected');
+      expect(mocks.statusListeners.size).toBe(0);
+      await setStatus('disconnected');
+      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
     });
 
     it('does not connect when a connection starts during the detection', async () => {
@@ -346,7 +364,7 @@ describe('useAutoConnect', () => {
       expect(mocks.eagerConnect).toHaveBeenCalledOnce();
     });
 
-    it('connects a wallet injected during the first attempt', async () => {
+    it('retries after discovery ends if a wallet appeared during the first attempt', async () => {
       mocks.readyState = 'loading';
       let finishFirstAttempt = (_: unknown) => {};
       mocks.eagerConnect.mockImplementationOnce(
@@ -356,7 +374,7 @@ describe('useAutoConnect', () => {
 
       mocks.isAutoConnectWalletFound.mockResolvedValue(true);
       await finishLoad();
-      await wait(50);
+      await wait(1000);
       expect(mocks.eagerConnect).toHaveBeenCalledOnce();
 
       await act(async () => finishFirstAttempt(null));
