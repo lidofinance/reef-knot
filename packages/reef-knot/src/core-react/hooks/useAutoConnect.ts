@@ -3,7 +3,6 @@ import { useConfig, useConnection, useReconnect } from 'wagmi';
 import { injected } from 'wagmi/connectors';
 import type { WalletAdapterData } from '@reef-knot/wallets-helpers';
 import { useEagerConnect } from './useEagerConnect';
-import { useAutoConnectCheck } from './useAutoConnectCheck';
 import { useReefKnotModal } from './useReefKnotModal';
 import { checkTermsAccepted } from '../helpers/checkTermsAccepted';
 import { useReefKnotContext } from './useReefKnotContext';
@@ -52,7 +51,6 @@ export const useAutoConnect = (autoConnectEnabled: boolean) => {
   const { mutateAsync: reconnectAsync } = useReconnect();
   const { isConnected } = useConnection();
   const { eagerConnect } = useEagerConnect();
-  const { checkIfShouldAutoConnect } = useAutoConnectCheck();
   const { modalStack } = useReefKnotModal();
   const { walletDataList, onReconnect } = useReefKnotContext();
 
@@ -69,7 +67,6 @@ export const useAutoConnect = (autoConnectEnabled: boolean) => {
             config,
             providersStore,
             isModalOpen: () => modalStackRef.current.length > 0,
-            checkIfShouldAutoConnect,
             eagerConnect,
           })
         : undefined;

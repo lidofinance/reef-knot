@@ -6,8 +6,10 @@ type StartLateEagerConnectArgs = {
   config: Pick<Config, 'state' | 'subscribe'>;
   providersStore: Pick<Store, 'subscribe'>;
   isModalOpen: () => boolean;
-  checkIfShouldAutoConnect: () => Promise<boolean>;
-  eagerConnect: () => Promise<unknown>;
+  eagerConnect: (options: {
+    canStartConnection: () => boolean;
+    onModalDismissed: () => void;
+  }) => Promise<unknown>;
 };
 
 // Some wallets inject the provider on the page `load` event, after the app mounts.
@@ -17,7 +19,6 @@ export const startLateEagerConnect = ({
   config,
   providersStore,
   isModalOpen,
-  checkIfShouldAutoConnect,
   eagerConnect,
 }: StartLateEagerConnectArgs) => {
   let isStopped = false;
@@ -29,8 +30,12 @@ export const startLateEagerConnect = ({
   let retryWhenDisconnected = false;
 
   // Do not interrupt a connection in progress or a modal that the user opened.
-  const canConnect = () =>
-    config.state.status === 'disconnected' && !isModalOpen();
+  const canStartConnection = () => {
+    if (isStopped) return false;
+    if (config.state.status === 'disconnected' && !isModalOpen()) return true;
+    retryWhenDisconnected = true;
+    return false;
+  };
 
   const runBusy = async (fn: () => Promise<void>) => {
     isBusy = true;
@@ -49,15 +54,7 @@ export const startLateEagerConnect = ({
   const tryLateConnection = () =>
     runBusy(async () => {
       try {
-        if (!(await checkIfShouldAutoConnect()) || isStopped) return;
-        // A connection can start while the detectors run.
-        if (!canConnect()) {
-          retryWhenDisconnected = true;
-          return;
-        }
-        // Try only once. Do not open the modal again if the user closes it.
-        stop();
-        await eagerConnect();
+        await eagerConnect({ canStartConnection, onModalDismissed: stop });
       } catch {
         // The eager modal shows connection errors. The user can still connect from the wallet modal.
       }
@@ -74,8 +71,7 @@ export const startLateEagerConnect = ({
       retryAfterBusy = true;
       return;
     }
-    if (!canConnect()) {
-      retryWhenDisconnected = true;
+    if (!canStartConnection()) {
       stopIfDiscoveryFinished();
       return;
     }
