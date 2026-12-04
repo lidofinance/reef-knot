@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Address } from 'viem';
 import { mainnet, optimism } from 'viem/chains';
+import { createConfig, http } from 'wagmi';
+import { connect, getConnection } from 'wagmi/actions';
 import {
   idLedgerLiveInjected,
   ledgerLiveInjectedConnector,
@@ -86,6 +88,37 @@ describe('ledgerLiveInjectedConnector', () => {
     expect(emitter.emit).toHaveBeenCalledWith('change', {
       chainId: optimism.id,
     });
+  });
+
+  it('updates the active account after a failed connection and retry', async () => {
+    let account = CHECKSUMMED;
+    const requestAccounts = vi
+      .fn(() => [account])
+      .mockImplementationOnce(() => {
+        throw new Error('Ledger Live is locked');
+      });
+    const provider = new FakeInjectedProvider({
+      eth_requestAccounts: requestAccounts,
+      eth_accounts: () => [account],
+      eth_chainId: () => '0x1',
+    });
+    const connector = ledgerLiveInjectedConnector(createStore(provider));
+    const config = createConfig({
+      chains: [mainnet],
+      transports: { [mainnet.id]: http() },
+      multiInjectedProviderDiscovery: false,
+      storage: null,
+    });
+
+    await expect(connect(config, { connector })).rejects.toThrow(
+      'Ledger Live is locked',
+    );
+    await connect(config, { connector });
+    expect(getConnection(config).address).toBe(CHECKSUMMED);
+
+    account = '0x0000000000000000000000000000000000000002';
+    provider.emit('accountsChanged', [account]);
+    expect(getConnection(config).address).toBe(account);
   });
 
   it('switches the chain through the host', async () => {
