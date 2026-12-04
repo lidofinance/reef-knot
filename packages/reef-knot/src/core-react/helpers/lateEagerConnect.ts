@@ -118,17 +118,13 @@ export const startLateEagerConnect = ({
   }
 
   // Run the first eager connection as a busy attempt, so that requests wait for it.
-  const runFirstAttempt = async <T>(connect: () => Promise<T>) => {
+  const runFirstAttempt = async <T>(
+    connect: (options: { onModalDismissed: () => void }) => Promise<T>,
+  ) => {
     let result: T | undefined;
     await runBusy(async () => {
-      result = await connect();
-      if (result) {
-        stop();
-        return;
-      }
-      // A wallet was found, but the user did not connect it. Do not ask again.
-      // Skip the check if a provider appeared during the attempt.
-      if (!retryAfterBusy && (await checkIfShouldAutoConnect())) stop();
+      result = await connect({ onModalDismissed: stop });
+      if (result) stop();
     });
     return result;
   };

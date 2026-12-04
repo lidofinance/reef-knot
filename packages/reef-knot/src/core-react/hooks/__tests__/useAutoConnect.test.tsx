@@ -16,7 +16,9 @@ const mocks = vi.hoisted(() => ({
   providers: [] as ProviderDetail[],
   listeners: new Set<(providers: ProviderDetail[]) => void>(),
   state: { status: 'disconnected' },
-  eagerConnect: vi.fn(async (): Promise<unknown> => null),
+  detectEagerWallet: vi.fn(async () => false),
+  termsAccepted: true,
+  openModalAsync: vi.fn(async () => ({ connected: false })),
   isAutoConnectWalletFound: vi.fn(async () => false),
   modalStack: [] as unknown[],
   readyState: 'complete',
@@ -35,19 +37,19 @@ vi.mock('wagmi', async (importOriginal) => ({
   useReconnect: () => ({ mutateAsync: mocks.reconnect }),
   useConnection: () => ({ isConnected: false }),
 }));
-vi.mock('../useEagerConnect', () => ({
-  useEagerConnect: () => ({ eagerConnect: mocks.eagerConnect }),
-}));
 vi.mock('../useAutoConnectCheck', () => ({
   useAutoConnectCheck: () => ({
     checkIfShouldAutoConnect: mocks.isAutoConnectWalletFound,
   }),
 }));
 vi.mock('../useReefKnotModal', () => ({
-  useReefKnotModal: () => ({ modalStack: mocks.modalStack }),
+  useReefKnotModal: () => ({
+    modalStack: mocks.modalStack,
+    openModalAsync: mocks.openModalAsync,
+  }),
 }));
 vi.mock('../../helpers/checkTermsAccepted', () => ({
-  checkTermsAccepted: () => true,
+  checkTermsAccepted: () => mocks.termsAccepted,
 }));
 vi.mock('../../eip6963', () => ({
   providersStore: {
@@ -63,6 +65,7 @@ const createLedger = vi.fn();
 const createMetaMask = vi.fn();
 const createOkx = vi.fn();
 const walletDataList = [
+  { autoConnectOnly: true, detector: mocks.detectEagerWallet },
   { walletId: 'ledgerHID', createConnectorFn: createLedger },
   {
     walletId: 'metaMask',
@@ -116,7 +119,9 @@ beforeEach(() => {
   mocks.providers = [];
   mocks.listeners.clear();
   mocks.state = { status: 'disconnected' };
-  mocks.eagerConnect.mockResolvedValue(null);
+  mocks.detectEagerWallet.mockResolvedValue(false);
+  mocks.termsAccepted = true;
+  mocks.openModalAsync.mockResolvedValue({ connected: false });
   mocks.isAutoConnectWalletFound.mockResolvedValue(false);
   mocks.modalStack = [];
   mocks.readyState = 'complete';
@@ -256,7 +261,7 @@ describe('useAutoConnect', () => {
     const mountBeforeLoad = async () => {
       mocks.readyState = 'loading';
       await mountAndWait();
-      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
     };
     const injectLateWallet = async () => {
       mocks.isAutoConnectWalletFound.mockResolvedValue(true);
@@ -271,7 +276,7 @@ describe('useAutoConnect', () => {
     it('connects a wallet that announces after the mount', async () => {
       await mountBeforeLoad();
       await injectLateWallet();
-      expect(mocks.eagerConnect).toHaveBeenCalledTimes(2);
+      expect(mocks.detectEagerWallet).toHaveBeenCalledTimes(2);
     });
 
     it('connects a wallet that injects on the load event', async () => {
@@ -279,7 +284,7 @@ describe('useAutoConnect', () => {
       mocks.isAutoConnectWalletFound.mockResolvedValue(true);
       await finishLoad();
       await wait(50);
-      expect(mocks.eagerConnect).toHaveBeenCalledTimes(2);
+      expect(mocks.detectEagerWallet).toHaveBeenCalledTimes(2);
     });
 
     it('tries the late connection only once', async () => {
@@ -287,21 +292,46 @@ describe('useAutoConnect', () => {
       await injectLateWallet();
       await announce(okxDetail);
       await wait(50);
-      expect(mocks.eagerConnect).toHaveBeenCalledTimes(2);
+      expect(mocks.detectEagerWallet).toHaveBeenCalledTimes(2);
       expect(mocks.listeners.size).toBe(0);
     });
 
     it('does not watch when the page is loaded at mount', async () => {
       await mountAndWait();
       await injectLateWallet();
-      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
     });
 
-    it('does not watch when a wallet was found but not connected at mount', async () => {
+    it('does not watch when the first eager modal is dismissed at mount', async () => {
+      mocks.termsAccepted = false;
+      mocks.detectEagerWallet.mockResolvedValue(true);
       mocks.isAutoConnectWalletFound.mockResolvedValue(true);
       await mountBeforeLoad();
       await injectLateWallet();
-      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
+    });
+
+    it('does not reopen the eager modal after load and dismissal', async () => {
+      mocks.termsAccepted = false;
+      mocks.detectEagerWallet.mockResolvedValue(true);
+      mocks.isAutoConnectWalletFound.mockResolvedValue(true);
+      let dismissModal = () => {};
+      mocks.openModalAsync.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            dismissModal = () => resolve({ connected: false });
+          }),
+      );
+      await mountBeforeLoad();
+      expect(mocks.openModalAsync).toHaveBeenCalledOnce();
+
+      await finishLoad();
+      await wait(50);
+      await act(async () => dismissModal());
+      await wait(1000);
+
+      expect(mocks.openModalAsync).toHaveBeenCalledOnce();
+      expect(mocks.listeners.size).toBe(0);
     });
 
     it('does not interrupt a modal that is open', async () => {
@@ -309,7 +339,7 @@ describe('useAutoConnect', () => {
       mocks.modalStack = [{ type: 'wallet' }];
       await act(async () => root.render(<Probe />));
       await injectLateWallet();
-      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
     });
 
     const setStatus = (status: string) =>
@@ -322,7 +352,7 @@ describe('useAutoConnect', () => {
       await mountBeforeLoad();
       await setStatus('connected');
       await injectLateWallet();
-      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
     });
 
     it('retries when another connection fails after discovery ends', async () => {
@@ -331,11 +361,11 @@ describe('useAutoConnect', () => {
       await injectLateWallet();
       await finishLoad();
       await wait(1000);
-      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
       expect(mocks.listeners.size).toBe(0);
 
       await setStatus('disconnected');
-      expect(mocks.eagerConnect).toHaveBeenCalledTimes(2);
+      expect(mocks.detectEagerWallet).toHaveBeenCalledTimes(2);
       expect(mocks.statusListeners.size).toBe(0);
     });
 
@@ -350,7 +380,7 @@ describe('useAutoConnect', () => {
       await setStatus('connected');
       expect(mocks.statusListeners.size).toBe(0);
       await setStatus('disconnected');
-      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
     });
 
     it('does not connect when a connection starts during the detection', async () => {
@@ -361,24 +391,27 @@ describe('useAutoConnect', () => {
       });
       await announce(ledgerLiveDetail);
       await wait(50);
-      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
     });
 
     it('retries after discovery ends if a wallet appeared during the first attempt', async () => {
       mocks.readyState = 'loading';
-      let finishFirstAttempt = (_: unknown) => {};
-      mocks.eagerConnect.mockImplementationOnce(
+      mocks.termsAccepted = false;
+      let finishFirstAttempt = (_: boolean) => {};
+      mocks.detectEagerWallet.mockImplementationOnce(
         () => new Promise((resolve) => (finishFirstAttempt = resolve)),
       );
       await act(async () => root.render(<Probe />));
 
+      mocks.detectEagerWallet.mockResolvedValue(true);
       mocks.isAutoConnectWalletFound.mockResolvedValue(true);
       await finishLoad();
       await wait(1000);
-      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
 
-      await act(async () => finishFirstAttempt(null));
-      expect(mocks.eagerConnect).toHaveBeenCalledTimes(2);
+      await act(async () => finishFirstAttempt(false));
+      expect(mocks.detectEagerWallet).toHaveBeenCalledTimes(2);
+      expect(mocks.openModalAsync).toHaveBeenCalledOnce();
     });
 
     it('stops the watch after the page loads', async () => {
@@ -388,7 +421,7 @@ describe('useAutoConnect', () => {
       expect(mocks.listeners.size).toBe(0);
       expect(mocks.statusListeners.size).toBe(0);
       await injectLateWallet();
-      expect(mocks.eagerConnect).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
     });
 
     it('stops the watch on unmount', async () => {
