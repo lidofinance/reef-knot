@@ -14,6 +14,7 @@ import {
 import { Chain } from 'wagmi/chains';
 import type { IFrameEthereumProviderOptions } from '@ledgerhq/iframe-provider';
 import type { LedgerIFrameProvider } from './provider';
+import { isLedgerLive } from './helpers';
 
 export const idLedgerLive = 'ledgerLive';
 export const name = 'Ledger Live';
@@ -29,6 +30,24 @@ export function ledgerLiveConnector({
   defaultChain,
 }: LedgerLiveConnectorArgs) {
   const providers: Record<Chain['id'], LedgerIFrameProvider> = {};
+
+  // Start to load the provider code when the connector is created, if the dApp is in Ledger Live.
+  // On a slow network, a load at connect time delays the auto connection.
+  // Outside Ledger Live, the code loads only when the connector is used.
+  let providerModule: Promise<typeof import('./provider')> | undefined;
+  const loadProviderModule = () => {
+    if (!providerModule) {
+      const loading = import('./provider');
+      providerModule = loading;
+      // Forget a failed load, so that the next call tries again.
+      // The catch also prevents an unhandled rejection of the prefetch.
+      loading.catch(() => {
+        if (providerModule === loading) providerModule = undefined;
+      });
+    }
+    return providerModule;
+  };
+  if (isLedgerLive()) void loadProviderModule();
 
   return createConnector<LedgerIFrameProvider>(({ chains, emitter }) => {
     // eventemitter3 invokes listeners with the provider as `this`, so these
@@ -65,7 +84,7 @@ export function ledgerLiveConnector({
       async getProvider({ chainId } = {}) {
         const chain = chains.find((x) => x.id === chainId) ?? defaultChain;
         if (!providers[chain.id]) {
-          const { LedgerIFrameProvider } = await import('./provider');
+          const { LedgerIFrameProvider } = await loadProviderModule();
           providers[chain.id] = new LedgerIFrameProvider(options);
         }
         return providers[chain.id];

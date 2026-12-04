@@ -1,13 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useConfig, useConnection, useReconnect } from 'wagmi';
 import { injected } from 'wagmi/connectors';
 import type { WalletAdapterData } from '@reef-knot/wallets-helpers';
 import { useEagerConnect } from './useEagerConnect';
+import { useReefKnotModal } from './useReefKnotModal';
 import { checkTermsAccepted } from '../helpers/checkTermsAccepted';
 import { useReefKnotContext } from './useReefKnotContext';
 import { LS_KEY_RECONNECT_WALLET_ID } from '../constants';
 import { withCallback } from '../helpers/withCallback';
 import { providersStore, type EIP6963ProviderDetail } from '../eip6963';
+import { startLateEagerConnect } from '../helpers/lateEagerConnect';
 
 // Some wallets may announce themselves late, for example after a cold browser start.
 const PROVIDER_WAIT_TIMEOUT_MS = 1000;
@@ -49,9 +51,26 @@ export const useAutoConnect = (autoConnectEnabled: boolean) => {
   const { mutateAsync: reconnectAsync } = useReconnect();
   const { isConnected } = useConnection();
   const { eagerConnect } = useEagerConnect();
+  const { modalStack } = useReefKnotModal();
   const { walletDataList, onReconnect } = useReefKnotContext();
 
+  // The late auto-connect reads the modals after the mount.
+  const modalStackRef = useRef(modalStack);
+  modalStackRef.current = modalStack;
+
   useEffect(() => {
+    // Some wallets inject the provider on the page `load` event, after the mount.
+    // Start the watch before the first attempt, so that no event is lost.
+    const lateEagerConnect =
+      autoConnectEnabled && !isConnected && document.readyState !== 'complete'
+        ? startLateEagerConnect({
+            config,
+            providersStore,
+            isModalOpen: () => modalStackRef.current.length > 0,
+            eagerConnect,
+          })
+        : undefined;
+
     // Disconnect clears wagmi's key, so both keys must exist before reconnecting.
     const readSavedWallet = async () => {
       const [recentConnectorId, walletId] = await Promise.all([
@@ -69,7 +88,9 @@ export const useAutoConnect = (autoConnectEnabled: boolean) => {
 
       // Try to eagerly connect wallets that are meant to be used only with auto-connection.
       // For example, wallets with dApp browsers, or using iframes to open dApps.
-      const connectResult = await eagerConnect();
+      const connectResult = lateEagerConnect
+        ? await lateEagerConnect.runFirstAttempt(eagerConnect)
+        : await eagerConnect();
 
       // If still not connected and there were no errors and the terms of service are accepted,
       // call the default wagmi autoConnect method, which attempts to connect to the last used connector.
@@ -97,7 +118,12 @@ export const useAutoConnect = (autoConnectEnabled: boolean) => {
         )
           return;
         // The keys change only after a manual connection succeeds. Do not overwrite one in progress.
-        if (config.state.status === 'connecting') return;
+        // A late eager connection can also finish while we wait.
+        if (
+          config.state.status === 'connecting' ||
+          config.state.status === 'connected'
+        )
+          return;
 
         const reconnectWithCallback = withCallback(reconnectAsync, onReconnect);
 
@@ -120,6 +146,10 @@ export const useAutoConnect = (autoConnectEnabled: boolean) => {
     };
 
     void tryReconnect();
+
+    return () => {
+      lateEagerConnect?.stop();
+    };
 
     // No hook deps: do not retry the auto-connect attemption.
     // eslint-disable-next-line react-hooks/exhaustive-deps

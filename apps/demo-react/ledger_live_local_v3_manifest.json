@@ -1,0 +1,36 @@
+{
+  "id": "rkdemo-local-v3",
+  "name": "RK Demo local (v3)",
+  "private": false,
+  "url": "http://localhost:3000",
+  "dapp": {
+    "nanoApp": "Lido",
+    "networks": [
+      {
+        "currency": "ethereum",
+        "chainID": 1,
+        "nodeURL": "https://eth-dapps.api.live.ledger.com"
+      },
+      {
+        "currency": "ethereum_hoodi",
+        "chainID": 560048,
+        "nodeURL": "https://0xrpc.io/hoodi"
+      }
+    ]
+  },
+  "homepageUrl": "http://localhost:3000",
+  "icon": "https://cdn.live.ledger.com/icons/platform/lido.png",
+  "platforms": ["desktop"],
+  "apiVersion": "^2.0.0",
+  "manifestVersion": "1",
+  "branch": "stable",
+  "categories": ["tools"],
+  "currencies": ["ethereum", "ethereum_hoodi"],
+  "content": {
+    "shortDescription": { "en": "Reef Knot demo, local, dApp Browser v3" },
+    "description": { "en": "Reef Knot demo, local, dApp Browser v3" }
+  },
+  "permissions": [],
+  "domains": ["http://", "https://"],
+  "visibility": "complete"
+}

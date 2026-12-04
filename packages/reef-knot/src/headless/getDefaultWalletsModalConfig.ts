@@ -7,6 +7,7 @@ export const WALLETS_MODAL_DISPLAY_CONFIG_DEFAULT: WalletIdsEthereum[] = [
   'okx',
   'ledgerHID',
   'ledgerLive',
+  'ledgerLiveInjected',
   'walletConnect',
   'coinbaseSmartWallet',
   'bitget',

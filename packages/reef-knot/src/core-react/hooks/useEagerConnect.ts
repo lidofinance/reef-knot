@@ -12,17 +12,28 @@ import type { ConnectReturnType } from 'wagmi/actions';
 import type { ReefKnotModalContextValue } from '../context/reefKnotModalContext';
 
 type ConnectResult = ConnectReturnType;
+type EagerConnectOptions = {
+  onModalDismissed: () => void;
+  canStartConnection?: () => boolean;
+};
+type EagerConnect = {
+  (options: EagerConnectOptions): Promise<ConnectResult | null>;
+  (): Promise<ConnectResult | null>;
+};
 
 export const connectEagerly = async (
   config: Config,
   adapters: WalletAdapterData[],
   openModalAsync: ReefKnotModalContextValue['openModalAsync'],
+  canStartConnection: () => boolean = () => true,
 ): Promise<ConnectResult | null> => {
   const isTermsAccepted = checkTermsAccepted();
 
   for (const adapter of adapters) {
     if (await adapter.detector?.()) {
-      // wallet is detected
+      // Another wallet can start connecting while the detector runs.
+      if (!canStartConnection()) return null;
+
       let connectionResult: ConnectResult | null = null;
       const tryConnection = async () => {
         const result = await connect(config, {
@@ -47,6 +58,7 @@ export const connectEagerly = async (
         try {
           await tryConnection();
         } catch (e) {
+          if (!canStartConnection()) return null;
           // when failed, open the terms modal, allow user to see the error and retry the connection
           await openModalAsync({
             type: 'eager',
@@ -68,22 +80,34 @@ export const useEagerConnect = () => {
   const { openModalAsync } = useReefKnotModal();
   const { walletDataList, onAutoConnect } = useReefKnotContext();
 
-  const eagerConnect = useCallback(async () => {
-    const autoConnectOnlyAdapters = walletDataList.filter(
-      ({ autoConnectOnly }) => autoConnectOnly,
-    );
+  const eagerConnect: EagerConnect = useCallback(
+    async (options?: EagerConnectOptions) => {
+      const autoConnectOnlyAdapters = walletDataList.filter(
+        ({ autoConnectOnly }) => autoConnectOnly,
+      );
 
-    const connectionResult = await connectEagerly(
-      config,
-      autoConnectOnlyAdapters,
-      openModalAsync,
-    );
-    if (connectionResult && onAutoConnect) {
-      onAutoConnect();
-    }
+      const connectionResult = await connectEagerly(
+        config,
+        autoConnectOnlyAdapters,
+        async (params) => {
+          const result = await openModalAsync(params);
+          // A load event can queue a retry while the modal is open.
+          // Cancel the retry if the user dismisses the modal.
+          if (!result.connected) {
+            options?.onModalDismissed?.();
+          }
+          return result;
+        },
+        options?.canStartConnection,
+      );
+      if (connectionResult && onAutoConnect) {
+        onAutoConnect();
+      }
 
-    return connectionResult;
-  }, [openModalAsync, walletDataList, config, onAutoConnect]);
+      return connectionResult;
+    },
+    [openModalAsync, walletDataList, config, onAutoConnect],
+  );
 
   return { eagerConnect };
 };

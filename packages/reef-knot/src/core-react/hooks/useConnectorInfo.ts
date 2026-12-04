@@ -1,5 +1,9 @@
 import { useConnection } from 'wagmi';
-import { idLedgerHid, idLedgerLive } from '@reef-knot/ledger-connector';
+import {
+  idLedgerHid,
+  idLedgerLive,
+  idLedgerLiveInjected,
+} from '@reef-knot/ledger-connector';
 import {
   hasInjected,
   isDappBrowserProvider,
@@ -22,10 +26,13 @@ export const useConnectorInfo = (): ConnectorInfo => {
 
   // These checks are working only for connected wallets! There is no connector if a wallet is not connected yet.
   const isLedger = Boolean(connector?.id === idLedgerHid);
-  const isLedgerLive = Boolean(connector?.id === idLedgerLive);
+  // Ledger Live connects via an iframe (old dApp Browser) or via an injected provider (dApp Browser v3).
+  const isLedgerLive =
+    connector?.id === idLedgerLive || connector?.id === idLedgerLiveInjected;
   const isGnosis = Boolean(connector?.id === 'safe');
   const isInjected = hasInjected();
-  const isDappBrowser = isDappBrowserProvider();
+  // Ledger Live Mobile also injects a provider, but it is not a generic dApp browser.
+  const isDappBrowser = isDappBrowserProvider() && !isLedgerLive;
 
   // Do not set connector's name if the app is opened in a mobile wallet dapp browser,
   // because we use a generic injected connector for this case and proper detection is hard.

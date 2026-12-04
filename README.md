@@ -100,6 +100,34 @@ To hide a wallet from the Wallet Connection Modal, use the `walletsShown` prop, 
 
 The `walletsShown` prop is an array of wallet IDs. Simply remove the desired wallet ID from this array to hide the corresponding wallet in the modal.
 
+### Ledger Live
+
+A dApp opened in the Ledger Live dApp Browser connects automatically. The Wallet Connection Modal has no button for Ledger Live.
+Ledger Live has two versions of the dApp Browser, and `WalletsListEthereum` has an adapter for each:
+
+| Adapter ID           | dApp Browser                    | Detection                                                                                                |
+| -------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `ledgerLiveInjected` | v3 (webview, Ledger Live 2.79+) | Top-level page, injected provider with `isLedgerLive: true` (EIP-6963 `com.ledger` or `window.ethereum`) |
+| `ledgerLive`         | v1/v2 (iframe), deprecated      | Iframe and the `embed` URL parameter                                                                     |
+
+The two environments do not overlap, so both adapters can stay in the list during the migration.
+To use only one of them, remove the other adapter ID from your `walletsList`.
+`useConnectorInfo().isLedgerLive` is `true` for both adapters.
+
+To move a dApp to the dApp Browser v3, update its Ledger Live manifest:
+
+- Set the dApp URL in the top-level `url` field instead of `params.dappUrl`. The `embed` URL parameter is not necessary for v3.
+- Move `networks` and `nanoApp` from `params` to `dapp`. Add every chain that the dApp uses to `dapp.networks`.
+
+Notes for the dApp:
+
+- Ledger Live injects its provider on the page `load` event. Reef Knot waits for it, so keep `autoConnect` enabled.
+- The provider also sets `isMetaMask: true`. Hide MetaMask-specific actions, for example "Add token to MetaMask", when `isLedgerLive` is `true`.
+- Ledger Live does not support EIP-5792 calls, `wallet_watchAsset` and wallet permissions. The connector rejects these methods at once with the error code `4200`.
+- Ledger Live shows testnets (for example, Hoodi and Sepolia) only in its developer mode. Hoodi can also need the `currencyEthereumHoodi` feature flag.
+
+See the [Ledger dApp Browser v3 migration guide](https://developers.ledger.com/docs/ledger-live/discover/integration/dapp-browser/migration).
+
 ### Passing Configurations
 
 - Pass the `wagmiConfig` and `reefKnotConfig` objects from `getDefaultConfig` to the `config` props of their respective Context Providers.

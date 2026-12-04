@@ -13,6 +13,10 @@ import {
   saveLedgerChainId,
 } from '../hid/helpers';
 import { isIframe, isLedgerLive } from '../iframe/helpers';
+import {
+  getLedgerLiveInjectedProvider,
+  isLedgerLiveInjected,
+} from '../injected/helpers';
 
 describe('without a window (SSR)', () => {
   it('chain id persistence is inert', () => {
@@ -39,5 +43,10 @@ describe('without a window (SSR)', () => {
   it('Ledger Live detection is negative', () => {
     expect(isLedgerLive()).toBe(false);
     expect(isIframe()).toBeFalsy();
+  });
+
+  it('injected Ledger Live detection is negative', () => {
+    expect(getLedgerLiveInjectedProvider()).toBeUndefined();
+    expect(isLedgerLiveInjected()).toBe(false);
   });
 });
