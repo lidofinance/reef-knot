@@ -1,4 +1,5 @@
 import React, { ReactNode, useMemo, useState } from 'react';
+import { EagerConnectionsProvider } from './eagerConnectionsContext';
 import { ReefKnotModalContextProvider } from './reefKnotModalContext';
 import { ReefKnotContext } from './reefKnotContext';
 import { AutoConnect } from '../components/AutoConnect';
@@ -27,10 +28,12 @@ export const ReefKnotProvider = ({
 
   return (
     <ReefKnotContext.Provider value={contextValue}>
-      <ReefKnotModalContextProvider>
-        {autoConnect && <AutoConnect autoConnect />}
-        {children}
-      </ReefKnotModalContextProvider>
+      <EagerConnectionsProvider>
+        <ReefKnotModalContextProvider>
+          {autoConnect && <AutoConnect autoConnect />}
+          {children}
+        </ReefKnotModalContextProvider>
+      </EagerConnectionsProvider>
     </ReefKnotContext.Provider>
   );
 };

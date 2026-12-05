@@ -1,0 +1,51 @@
+{
+  "name": "@reef-knot/wallet-adapter-ledger-live-injected",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "typesVersions": {
+    "*": {
+      ".": [
+        "dist/index.d.ts"
+      ]
+    }
+  },
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/lidofinance/reef-knot",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lidofinance/reef-knot.git",
+    "directory": "packages/wallets/ledgerLiveInjected"
+  },
+  "bugs": {
+    "url": "https://github.com/lidofinance/reef-knot/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "scripts": {
+    "build": "yarn run -T tsdown",
+    "dev": "yarn run -T tsdown --watch",
+    "lint": "yarn run -T eslint .",
+    "typecheck": "yarn run -T tsc --noEmit"
+  },
+  "devDependencies": {
+    "@reef-knot/ledger-connector": "*",
+    "@reef-knot/wallets-helpers": "*",
+    "build-config": "*"
+  },
+  "peerDependencies": {
+    "@reef-knot/ledger-connector": "*",
+    "@reef-knot/wallets-helpers": "*",
+    "@tanstack/react-query": "^5.29.0",
+    "wagmi": ">=3.7"
+  }
+}

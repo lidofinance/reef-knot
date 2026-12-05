@@ -1,0 +1,38 @@
+{
+  "id": "rkdemo-local-iframe",
+  "name": "RK Demo local (iframe)",
+  "private": false,
+  "url": "https://dapp-browser.apps.ledger.com",
+  "params": {
+    "dappUrl": "http://localhost:3000/?embed=true",
+    "nanoApp": "Lido",
+    "dappName": "RK Demo local",
+    "networks": [
+      {
+        "currency": "ethereum",
+        "chainID": 1,
+        "nodeURL": "https://rpc.ankr.com/eth"
+      },
+      {
+        "currency": "ethereum_hoodi",
+        "chainID": 560048,
+        "nodeURL": "https://0xrpc.io/hoodi"
+      }
+    ]
+  },
+  "homepageUrl": "http://localhost:3000",
+  "icon": "https://cdn.live.ledger.com/icons/platform/lido.png",
+  "platforms": ["desktop"],
+  "apiVersion": "^1.0.0 || ~0.0.1",
+  "manifestVersion": "1",
+  "branch": "stable",
+  "categories": ["tools"],
+  "currencies": ["ethereum", "ethereum_hoodi"],
+  "content": {
+    "shortDescription": { "en": "Reef Knot demo, local, legacy iframe" },
+    "description": { "en": "Reef Knot demo, local, legacy iframe" }
+  },
+  "permissions": [],
+  "domains": ["https://dapp-browser.apps.ledger.com", "http://localhost:3000"],
+  "visibility": "complete"
+}

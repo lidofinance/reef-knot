@@ -1,5 +1,11 @@
 # @reef-knot/ledger-connector
 
+## 5.4.0
+
+- Add `ledgerLiveInjectedConnector()` for Ledger Live dApp Browser v3. It detects a top-level provider marked with `isLedgerLive` through the EIP-6963 announcement for `com.ledger` or through `window.ethereum`. Use `isLedgerLiveInjected()` to check availability or `getLedgerLiveInjectedProvider()` to retrieve the provider.
+- The injected connector tracks account changes after a connection retry. It rejects unsupported wallet methods with error code `4200`, allowing viem's `sendCalls` to fall back to `eth_sendTransaction` when `experimental_fallback` is enabled.
+- The existing `ledgerLiveConnector()` starts loading its provider as soon as it detects the Ledger Live iframe, reducing the wait at connection time.
+
 ## 5.3.0
 
 - Reject Ledger HID transactions for a chain other than the configured chain, including when the RPC returns a different chain ID.

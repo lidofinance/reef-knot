@@ -4101,6 +4101,21 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@reef-knot/wallet-adapter-ledger-live-injected@npm:*, @reef-knot/wallet-adapter-ledger-live-injected@workspace:packages/wallets/ledgerLiveInjected":
+  version: 0.0.0-use.local
+  resolution: "@reef-knot/wallet-adapter-ledger-live-injected@workspace:packages/wallets/ledgerLiveInjected"
+  dependencies:
+    "@reef-knot/ledger-connector": "npm:*"
+    "@reef-knot/wallets-helpers": "npm:*"
+    build-config: "npm:*"
+  peerDependencies:
+    "@reef-knot/ledger-connector": "*"
+    "@reef-knot/wallets-helpers": "*"
+    "@tanstack/react-query": ^5.29.0
+    wagmi: ">=3.7"
+  languageName: unknown
+  linkType: soft
+
 "@reef-knot/wallet-adapter-ledger-live@npm:*, @reef-knot/wallet-adapter-ledger-live@workspace:packages/wallets/ledger-live":
   version: 0.0.0-use.local
   resolution: "@reef-knot/wallet-adapter-ledger-live@workspace:packages/wallets/ledger-live"
@@ -15707,6 +15722,7 @@ __metadata:
     "@reef-knot/wallet-adapter-imtoken": "npm:*"
     "@reef-knot/wallet-adapter-ledger-hid": "npm:*"
     "@reef-knot/wallet-adapter-ledger-live": "npm:*"
+    "@reef-knot/wallet-adapter-ledger-live-injected": "npm:*"
     "@reef-knot/wallet-adapter-metamask": "npm:*"
     "@reef-knot/wallet-adapter-okx": "npm:*"
     "@reef-knot/wallet-adapter-safe": "npm:*"

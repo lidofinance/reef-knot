@@ -21,6 +21,10 @@ import {
   id as idLedgerLive,
 } from '@reef-knot/wallet-adapter-ledger-live';
 import {
+  LedgerLiveInjected,
+  id as idLedgerLiveInjected,
+} from '@reef-knot/wallet-adapter-ledger-live-injected';
+import {
   DAppBrowserInjected,
   id as idDAppBrowserInjected,
 } from '@reef-knot/wallet-adapter-dapp-browser-injected';
@@ -37,6 +41,7 @@ export const WalletsListEthereum = {
   [idWalletConnect]: WalletConnect,
   [idLedger]: Ledger,
   [idLedgerLive]: LedgerLive,
+  [idLedgerLiveInjected]: LedgerLiveInjected,
   [idAnchorageDigital]: AnchorageDigital,
   [idAmbire]: Ambire,
   [idBitKeep]: BitKeep,

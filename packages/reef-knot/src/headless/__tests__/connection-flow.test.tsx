@@ -7,12 +7,11 @@ import { useReefKnotModal } from '../../core-react/hooks/useReefKnotModal';
 import { useConnectionFlow } from '../../core-react/hooks/useConnectionFlow';
 import { useConnect } from '../../core-react/hooks/useConnect';
 
-const mocks = vi.hoisted(() => ({ check: vi.fn(), eager: vi.fn() }));
-vi.mock('../../core-react/hooks/useAutoConnectCheck', () => ({
-  useAutoConnectCheck: () => ({ checkIfShouldAutoConnect: mocks.check }),
-}));
+const mocks = vi.hoisted(() => ({ eagerConnect: vi.fn() }));
 vi.mock('../../core-react/hooks/useEagerConnect', () => ({
-  useEagerConnect: () => ({ eagerConnect: mocks.eager }),
+  useEagerConnect: () => ({
+    eagerConnect: mocks.eagerConnect,
+  }),
 }));
 
 let root: Root;
@@ -31,7 +30,6 @@ beforeEach(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   vi.resetAllMocks();
   localStorage.clear();
-  mocks.check.mockResolvedValue(false);
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
@@ -59,7 +57,7 @@ it.each([true, false])(
     });
     expect(modal.currentModal?.type).toBe('wallet');
     expect(settled).not.toHaveBeenCalled();
-    expect(mocks.eager).not.toHaveBeenCalled();
+    expect(mocks.eagerConnect).toHaveBeenCalledOnce();
 
     await act(async () => modal.closeModal({ connected }));
     await expect(result).resolves.toEqual({ connected });
@@ -70,18 +68,16 @@ it.each([true, false])(
 it.each([true, false])(
   'returns the eager outcome without opening a picker (connected=%s)',
   async (connected) => {
-    mocks.check.mockResolvedValue(true);
-    mocks.eager.mockResolvedValue(connected);
+    mocks.eagerConnect.mockResolvedValue(connected ? { accounts: [] } : null);
     await expect(flow.startConnection()).resolves.toEqual({ connected });
-    expect(mocks.eager).toHaveBeenCalledOnce();
+    expect(mocks.eagerConnect).toHaveBeenCalledOnce();
     expect(modal.currentModal).toBeUndefined();
   },
 );
 
 it('preserves errors from eager connection', async () => {
-  mocks.check.mockResolvedValue(true);
   const error = new Error('Eager connection failed');
-  mocks.eager.mockRejectedValue(error);
+  mocks.eagerConnect.mockRejectedValue(error);
   await expect(flow.startConnection()).rejects.toBe(error);
   expect(modal.currentModal).toBeUndefined();
 });

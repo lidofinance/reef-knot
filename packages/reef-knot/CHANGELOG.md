@@ -1,5 +1,18 @@
 # reef-knot
 
+## 9.1.0
+
+### Features
+
+- Add `ledgerLiveInjected` to the default Ethereum wallet catalog. Ledger Live dApp Browser v3 connects automatically, including when it injects its provider during page load. The existing `ledgerLive` adapter supports the older iframe browser.
+- `useConnectorInfo()` identifies both Ledger Live connectors with `isLedgerLive` and reports the Ledger Live name on mobile.
+
+### Connection behavior and migration
+
+- `useEagerConnect().eagerConnect()` now returns `undefined` when no adapter detects a wallet. Update checks for a missing wallet from `result === null` to `result === undefined`. A detected wallet that does not connect still yields `null`. The standalone `connectEagerly()` returns `null` in both cases.
+- Auto-connect and `useEagerConnect().eagerConnect()` share an attempt for the same wagmi config within a `ReefKnotProvider`. For custom provider trees, `ReefKnotModalContextProvider` shares the attempt. Remounting the provider starts with a fresh attempt. Standalone `connectEagerly()` calls run independently.
+- Dismissing a shared eager modal leaves the wallet disconnected. A subsequent page load event does not reopen the modal, and auto-connect skips the saved wallet for that attempt.
+
 ## 9.0.0
 
 ### Breaking changes

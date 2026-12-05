@@ -23,3 +23,15 @@ for setup and customization.
 Wallet adapters and the Ledger connector remain separate packages so they can
 be built, tested, and released independently. Shared adapter types and helpers
 live in `@reef-knot/wallets-helpers`.
+
+### Automatic and manual connection
+
+Use the same `ReefKnotProvider` and wagmi config for auto-connect and your
+Connect button. This lets `useConnectionFlow()` and `useEagerConnect()` join an
+automatic attempt in progress. When either path selects an eager wallet, it
+stops late provider discovery, so page load cannot reopen a dismissed modal.
+
+If you assemble `ReefKnotContext.Provider` and `ReefKnotModalContextProvider`
+directly, mount both paths under the same `ReefKnotModalContextProvider` and
+use the same wagmi config. The modal context provider shares the attempt and
+late discovery until it unmounts.
