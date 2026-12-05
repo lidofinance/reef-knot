@@ -4,8 +4,9 @@ import { connect, type ConnectReturnType } from 'wagmi/actions';
 import { mainnet } from 'wagmi/chains';
 import { mock } from 'wagmi/connectors';
 import type { WalletAdapterData } from '../../../types';
+import { connectEagerly } from '../../hooks/useEagerConnect';
 import { checkTermsAccepted } from '../checkTermsAccepted';
-import { tryEagerConnect } from '../eagerConnection';
+import { tryEagerConnect, type EagerConnections } from '../eagerConnection';
 
 vi.mock('wagmi/actions', () => ({ connect: vi.fn() }));
 vi.mock('../checkTermsAccepted', () => ({ checkTermsAccepted: vi.fn() }));
@@ -40,13 +41,9 @@ beforeEach(() => {
 describe('tryEagerConnect', () => {
   it('returns undefined when no detector finds a wallet', async () => {
     const missingWallet = { ...wallet, detector: () => false };
-    const attempt = tryEagerConnect(
-      config,
-      [missingWallet],
-      openModal,
-      {},
+    const attempt = tryEagerConnect(config, [missingWallet], openModal, {
       onAutoConnect,
-    );
+    });
 
     await expect(attempt).resolves.toBeUndefined();
     expect(connect).not.toHaveBeenCalled();
@@ -57,13 +54,10 @@ describe('tryEagerConnect', () => {
   it('returns null when the user dismisses the consent modal', async () => {
     vi.mocked(checkTermsAccepted).mockReturnValue(false);
     const onModalDismissed = vi.fn();
-    const attempt = tryEagerConnect(
-      config,
-      [wallet],
-      openModal,
-      { onModalDismissed },
+    const attempt = tryEagerConnect(config, [wallet], openModal, {
+      onModalDismissed,
       onAutoConnect,
-    );
+    });
 
     await expect(attempt).resolves.toBeNull();
     expect(openModal).toHaveBeenCalledOnce();
@@ -73,13 +67,10 @@ describe('tryEagerConnect', () => {
   });
 
   it('returns null when another modal blocks the detected wallet', async () => {
-    const attempt = tryEagerConnect(
-      config,
-      [wallet],
-      openModal,
-      { canStartConnection: () => false },
+    const attempt = tryEagerConnect(config, [wallet], openModal, {
+      canStartConnection: () => false,
       onAutoConnect,
-    );
+    });
 
     await expect(attempt).resolves.toBeNull();
     expect(connect).not.toHaveBeenCalled();
@@ -93,13 +84,10 @@ describe('tryEagerConnect', () => {
       canStart = false;
       throw new Error('Connection failed');
     });
-    const attempt = tryEagerConnect(
-      config,
-      [wallet],
-      openModal,
-      { canStartConnection: () => canStart },
+    const attempt = tryEagerConnect(config, [wallet], openModal, {
+      canStartConnection: () => canStart,
       onAutoConnect,
-    );
+    });
 
     await expect(attempt).resolves.toBeNull();
     expect(connect).toHaveBeenCalledOnce();
@@ -117,20 +105,15 @@ describe('tryEagerConnect', () => {
     });
     const slowWallet = { ...wallet, detector: () => detection.promise };
     const onSlowAutoConnect = vi.fn();
-    const first = tryEagerConnect(
-      config,
-      [slowWallet],
-      openModal,
-      {},
-      onSlowAutoConnect,
-    );
-    const second = tryEagerConnect(
-      config,
-      [wallet],
-      openModal,
-      {},
+    const connections: EagerConnections = new WeakMap();
+    const first = tryEagerConnect(config, [slowWallet], openModal, {
+      connections,
+      onAutoConnect: onSlowAutoConnect,
+    });
+    const second = tryEagerConnect(config, [wallet], openModal, {
+      connections,
       onAutoConnect,
-    );
+    });
 
     await started.promise;
     detection.resolve(true);
@@ -145,4 +128,16 @@ describe('tryEagerConnect', () => {
     expect(onAutoConnect).toHaveBeenCalledOnce();
     expect(onSlowAutoConnect).not.toHaveBeenCalled();
   });
+});
+
+it('runs standalone calls independently even with the same modal handler', async () => {
+  vi.mocked(checkTermsAccepted).mockReturnValue(false);
+
+  const results = await Promise.all([
+    connectEagerly(config, [wallet], openModal),
+    connectEagerly(config, [wallet], openModal),
+  ]);
+
+  expect(results).toEqual([null, null]);
+  expect(openModal).toHaveBeenCalledTimes(2);
 });

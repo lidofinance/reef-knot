@@ -1,8 +1,9 @@
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { useConfig, type Config } from 'wagmi';
 import type { ConnectReturnType } from 'wagmi/actions';
 import type { WalletAdapterData } from '../../types';
 import type { ReefKnotModalContextValue } from '../context/reefKnotModalContext';
+import { EagerConnectionsContext } from '../context/eagerConnectionsContext';
 import {
   tryEagerConnect,
   type EagerConnectOptions,
@@ -20,14 +21,13 @@ export const connectEagerly = async (
     canStartConnection,
   })) ?? null;
 
-/**
- * `eagerConnect` returns the wagmi result on success.
- * It returns `undefined` if no adapter detects a wallet, or `null` if a detected wallet does not connect.
- */
-export const useEagerConnect = () => {
+export const useEagerConnection = () => {
   const config = useConfig();
   const { openModalAsync } = useReefKnotModal();
   const { walletDataList, onAutoConnect } = useReefKnotContext();
+  const connections = useContext(EagerConnectionsContext);
+  if (!connections)
+    throw new Error('Eager connection requires ReefKnotModalContextProvider');
 
   const eagerConnect = useCallback(
     (options: EagerConnectOptions = {}) =>
@@ -35,11 +35,19 @@ export const useEagerConnect = () => {
         config,
         walletDataList.filter((adapter) => adapter.autoConnectOnly),
         openModalAsync,
-        options,
-        onAutoConnect,
+        { ...options, connections, onAutoConnect },
       ),
-    [openModalAsync, walletDataList, config, onAutoConnect],
+    [openModalAsync, walletDataList, config, connections, onAutoConnect],
   );
 
+  return { eagerConnect, connections };
+};
+
+/**
+ * `eagerConnect` returns the wagmi result on success.
+ * It returns `undefined` if no adapter detects a wallet, or `null` if a detected wallet does not connect.
+ */
+export const useEagerConnect = () => {
+  const { eagerConnect } = useEagerConnection();
   return { eagerConnect };
 };

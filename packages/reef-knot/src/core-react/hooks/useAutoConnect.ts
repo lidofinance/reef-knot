@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useConfig, useConnection, useReconnect } from 'wagmi';
 import { injected } from 'wagmi/connectors';
 import type { WalletAdapterData } from '@reef-knot/wallets-helpers';
-import { useEagerConnect } from './useEagerConnect';
+import { useEagerConnection } from './useEagerConnect';
 import { useReefKnotModal } from './useReefKnotModal';
 import { checkTermsAccepted } from '../helpers/checkTermsAccepted';
 import { useReefKnotContext } from './useReefKnotContext';
@@ -51,7 +51,7 @@ export const useAutoConnect = (autoConnectEnabled: boolean) => {
   const config = useConfig();
   const { mutateAsync: reconnectAsync } = useReconnect();
   const { isConnected } = useConnection();
-  const { eagerConnect } = useEagerConnect();
+  const { eagerConnect, connections } = useEagerConnection();
   const { modalStack } = useReefKnotModal();
   const { walletDataList, onReconnect } = useReefKnotContext();
 
@@ -61,7 +61,7 @@ export const useAutoConnect = (autoConnectEnabled: boolean) => {
 
   useEffect(() => {
     let mounted = true;
-    const eagerConnection = getEagerConnection(config);
+    const eagerConnection = getEagerConnection(connections, config);
     // Start discovery before the first attempt to catch providers that appear while detectors run.
     const lateEagerConnect =
       // The app can disable automatic connections.
@@ -70,12 +70,13 @@ export const useAutoConnect = (autoConnectEnabled: boolean) => {
       !isConnected &&
       // A selected wallet may still be waiting for consent.
       !eagerConnection.attempt &&
-      // An active watcher stores its stop function here. One watcher per config is enough.
+      // An active watcher stores its stop function here. One watcher per provider and config is enough.
       !eagerConnection.stopDiscovery &&
       // Some wallets inject on page load. After load, check once without starting a watcher.
       document.readyState !== 'complete'
         ? startLateEagerConnect({
             config,
+            connection: eagerConnection,
             providersStore,
             isModalOpen: () => modalStackRef.current.length > 0,
             eagerConnect,

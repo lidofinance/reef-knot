@@ -1,6 +1,7 @@
 import React, {
   ReactNode,
   createContext,
+  useContext,
   useMemo,
   useRef,
   useState,
@@ -8,6 +9,10 @@ import React, {
 import { useLocalStorage } from '../helpers/useLocalStorage';
 import { LS_KEY_TERMS_ACCEPTANCE } from '../constants';
 import type { EIP6963ProviderDetail } from '../eip6963';
+import {
+  EagerConnectionsContext,
+  EagerConnectionsProvider,
+} from './eagerConnectionsContext';
 
 /// MODAL STATE
 
@@ -82,6 +87,7 @@ ReefKnotModalContext.displayName = 'ReefKnotModalContext';
 export const ReefKnotModalContextProvider = ({
   children,
 }: React.PropsWithChildren) => {
+  const eagerConnections = useContext(EagerConnectionsContext);
   const [termsChecked, setTermsChecked] = useLocalStorage(
     LS_KEY_TERMS_ACCEPTANCE,
     false,
@@ -145,9 +151,14 @@ export const ReefKnotModalContextProvider = ({
     }),
     [stableCallbacks, termsChecked, modalStack, setTermsChecked],
   );
+  // Apps can mount this provider directly. Create shared state if no parent supplies it.
   return (
     <ReefKnotModalContext.Provider value={contextValue}>
-      {children}
+      {eagerConnections ? (
+        children
+      ) : (
+        <EagerConnectionsProvider>{children}</EagerConnectionsProvider>
+      )}
     </ReefKnotModalContext.Provider>
   );
 };

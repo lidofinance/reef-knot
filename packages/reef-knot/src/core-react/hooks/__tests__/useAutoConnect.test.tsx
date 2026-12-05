@@ -10,10 +10,14 @@ import {
   ledgerLiveInjectedConnector,
 } from '@reef-knot/ledger-connector';
 import type { WalletAdapterData } from '@reef-knot/wallets-helpers';
-import { useAutoConnect } from '../useAutoConnect';
 import { useConnectionFlow } from '../useConnectionFlow';
 import { useReefKnotModal } from '../useReefKnotModal';
-import { ReefKnotModalContextProvider } from '../../context/reefKnotModalContext';
+import {
+  ReefKnotContext,
+  ReefKnotModalContextProvider,
+  ReefKnotProvider,
+  useAutoConnect,
+} from '../../index';
 import { LS_KEY_RECONNECT_WALLET_ID } from '../../constants';
 
 type ProviderDetail = {
@@ -79,18 +83,20 @@ const walletDataList = [
     createConnectorFn: createOkx,
   },
 ] as unknown as WalletAdapterData[];
-vi.mock('../useReefKnotContext', () => ({
-  useReefKnotContext: () => ({
-    walletDataList,
-    onAutoConnect: mocks.onAutoConnect,
-  }),
-}));
+const reefKnotConfig = {
+  autoConnect: true,
+  walletDataList,
+  onAutoConnect: mocks.onAutoConnect,
+};
 
 let modal: ReturnType<typeof useReefKnotModal>;
 let flow: ReturnType<typeof useConnectionFlow>;
 function Probe() {
   modal = useReefKnotModal();
   flow = useConnectionFlow();
+  return null;
+}
+function AutoConnectProbe() {
   useAutoConnect(true);
   return null;
 }
@@ -101,14 +107,35 @@ const save = async (recentConnectorId: string | null, walletId: unknown) => {
   await storage.setItem('recentConnectorId', recentConnectorId);
   await storage.setItem(LS_KEY_RECONNECT_WALLET_ID, walletId);
 };
-const mount = () =>
+const mount = (key = 0) =>
   act(async () =>
     root.render(
-      <ReefKnotModalContextProvider>
+      <ReefKnotProvider key={key} config={reefKnotConfig}>
         <Probe />
-      </ReefKnotModalContextProvider>,
+      </ReefKnotProvider>,
     ),
   );
+const mountWithPublicContexts = (key = 0) =>
+  act(async () =>
+    root.render(
+      <ReefKnotContext.Provider
+        value={{
+          ...reefKnotConfig,
+          loadingWalletId: null,
+          setLoadingWalletId: vi.fn(),
+        }}
+      >
+        <ReefKnotModalContextProvider key={key}>
+          <AutoConnectProbe />
+          <Probe />
+        </ReefKnotModalContextProvider>
+      </ReefKnotContext.Provider>,
+    ),
+  );
+const providerSetups = [
+  ['ReefKnotProvider', mount],
+  ['public contexts', mountWithPublicContexts],
+] as const;
 async function mountAndWait(duringDelay?: () => void | Promise<void>) {
   await mount();
   await duringDelay?.();
@@ -294,9 +321,10 @@ describe('useAutoConnect', () => {
     };
 
     // Ledger Live injects its provider on the `load` event, after the mount.
-    const mountBeforeLoad = async () => {
+    const mountBeforeLoad = async (mountProvider = mount) => {
       mocks.readyState = 'loading';
-      await mountAndWait();
+      await mountProvider();
+      await wait(100);
       expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
     };
     const injectLateWallet = async () => {
@@ -409,25 +437,28 @@ describe('useAutoConnect', () => {
       expect(getConnection(config).status).toBe('disconnected');
     });
 
-    it('keeps the eager modal closed after the user cancels startConnection before load', async () => {
-      mocks.termsAccepted = false;
-      await mountBeforeLoad();
-      vi.stubGlobal('ethereum', ledgerLiveDetail.provider);
+    it.each(providerSetups)(
+      '%s keeps the eager modal closed after manual cancellation before load',
+      async (_, mountProvider) => {
+        mocks.termsAccepted = false;
+        await mountBeforeLoad(mountProvider);
+        vi.stubGlobal('ethereum', ledgerLiveDetail.provider);
 
-      let result: ReturnType<typeof flow.startConnection>;
-      await act(async () => {
-        result = flow.startConnection();
-      });
-      expect(modal.currentModal?.type).toBe('eager');
-      await act(async () => modal.goBack());
-      await expect(result!).resolves.toEqual({ connected: false });
+        let result: ReturnType<typeof flow.startConnection>;
+        await act(async () => {
+          result = flow.startConnection();
+        });
+        expect(modal.currentModal?.type).toBe('eager');
+        await act(async () => modal.goBack());
+        await expect(result!).resolves.toEqual({ connected: false });
 
-      await finishLoad();
-      await wait(50);
-      expect(modal.modalStack).toHaveLength(0);
-      expect(mocks.listeners.size).toBe(0);
-      expect(createEagerConnector).not.toHaveBeenCalled();
-    });
+        await finishLoad();
+        await wait(50);
+        expect(modal.modalStack).toHaveLength(0);
+        expect(mocks.listeners.size).toBe(0);
+        expect(createEagerConnector).not.toHaveBeenCalled();
+      },
+    );
 
     it('opens the picker before load if no eager wallet is available', async () => {
       await mountBeforeLoad();
@@ -444,31 +475,81 @@ describe('useAutoConnect', () => {
       await expect(result).resolves.toEqual({ connected: false });
     });
 
-    it('shares the automatic consent and its connection result with a manual click', async () => {
-      mocks.termsAccepted = false;
-      await mountBeforeLoad();
-      await injectLateWallet();
-      expect(modal.currentModal?.type).toBe('eager');
-      expect(mocks.listeners.size).toBe(0);
+    it.each(providerSetups)(
+      '%s shares automatic consent and its connection result with a manual click',
+      async (_, mountProvider) => {
+        mocks.termsAccepted = false;
+        await mountBeforeLoad(mountProvider);
+        await injectLateWallet();
+        expect(modal.currentModal?.type).toBe('eager');
+        expect(mocks.listeners.size).toBe(0);
 
-      let result!: ReturnType<typeof flow.startConnection>;
-      await act(async () => {
-        result = flow.startConnection();
-      });
-      await finishLoad();
-      await wait(50);
-      expect(modal.modalStack.map(({ type }) => type)).toEqual(['eager']);
+        let result!: ReturnType<typeof flow.startConnection>;
+        await act(async () => {
+          result = flow.startConnection();
+        });
+        await finishLoad();
+        await wait(50);
+        expect(modal.modalStack.map(({ type }) => type)).toEqual(['eager']);
 
-      const screen = modal.currentModal;
-      if (screen?.type !== 'eager') throw new Error('Expected the eager modal');
-      await act(async () => {
-        await screen.props.tryConnection();
-        modal.closeModal({ connected: true });
-      });
-      await expect(result).resolves.toEqual({ connected: true });
-      expect(createEagerConnector).toHaveBeenCalledOnce();
-      expectLedgerConnected();
-    });
+        const screen = modal.currentModal;
+        if (screen?.type !== 'eager')
+          throw new Error('Expected the eager modal');
+        await act(async () => {
+          await screen.props.tryConnection();
+          modal.closeModal({ connected: true });
+        });
+        await expect(result).resolves.toEqual({ connected: true });
+        expect(createEagerConnector).toHaveBeenCalledOnce();
+        expectLedgerConnected();
+      },
+    );
+
+    it.each([
+      ['ReefKnotProvider', 'consent', mount],
+      ['ReefKnotProvider', 'retry', mount],
+      ['public contexts', 'consent', mountWithPublicContexts],
+    ] as const)(
+      '%s connects after remount with the same config and an open %s modal',
+      async (_, screenType, mountProvider) => {
+        const error = new Error('Ledger connection failed');
+        mocks.providers = [ledgerLiveDetail];
+        mocks.termsAccepted = screenType === 'retry';
+        if (mocks.termsAccepted) {
+          createEagerConnector.mockImplementationOnce(() => {
+            throw error;
+          });
+        }
+        await mountProvider();
+        const oldScreen = modal.currentModal;
+        if (oldScreen?.type !== 'eager')
+          throw new Error('Expected the eager modal');
+        expect(oldScreen.props.initialError).toBe(
+          screenType === 'retry' ? error : undefined,
+        );
+
+        mocks.termsAccepted = false;
+        await mountProvider(1);
+
+        const screen = modal.currentModal;
+        if (screen?.type !== 'eager')
+          throw new Error('Expected the eager modal');
+        expect(screen).not.toBe(oldScreen);
+
+        let result!: ReturnType<typeof flow.startConnection>;
+        await act(async () => {
+          result = flow.startConnection();
+        });
+        expect(mocks.detectEagerWallet).toHaveBeenCalledTimes(2);
+        expect(modal.modalStack).toEqual([screen]);
+        await act(async () => {
+          await screen.props.tryConnection();
+          modal.closeModal({ connected: true });
+        });
+        await expect(result).resolves.toEqual({ connected: true });
+        expectLedgerConnected();
+      },
+    );
 
     it('does not interrupt a modal that is open', async () => {
       await mountBeforeLoad();

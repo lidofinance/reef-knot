@@ -4,18 +4,24 @@ import type { WalletAdapterData } from '../../types';
 import type { ReefKnotModalContextValue } from '../context/reefKnotModalContext';
 import { checkTermsAccepted } from './checkTermsAccepted';
 
-type EagerConnection = {
+type OpenModalAsync = ReefKnotModalContextValue['openModalAsync'];
+
+/** Auto-connect and the Connect button use this record to share an attempt and stop discovery. */
+export type EagerConnection = {
   attempt?: Promise<ConnectReturnType | null>;
   stopDiscovery?: () => void;
 };
 
-const connections = new WeakMap<Config, EagerConnection>();
-
 /**
- * Returns the same record to the Connect button and auto-connect when they use the same wagmi config.
- * Either caller can stop provider discovery and wait for an attempt that the other caller started.
+ * Hooks use the nearest WagmiProvider. Each config needs its own record.
+ * Weak keys let JavaScript collect configs that the app releases.
  */
-export function getEagerConnection(config: Config) {
+export type EagerConnections = WeakMap<Config, EagerConnection>;
+
+export function getEagerConnection(
+  connections: EagerConnections,
+  config: Config,
+) {
   let connection = connections.get(config);
   if (!connection) {
     connection = {};
@@ -36,7 +42,7 @@ export type EagerConnectOptions = {
 async function connectWallet(
   config: Config,
   adapter: WalletAdapterData,
-  openModalAsync: ReefKnotModalContextValue['openModalAsync'],
+  openModalAsync: OpenModalAsync,
   { canStartConnection, onModalDismissed }: EagerConnectOptions,
 ) {
   // The modal returns only a connection flag. Keep the wagmi result even when a retry succeeds inside the modal.
@@ -72,11 +78,20 @@ async function connectWallet(
 export async function tryEagerConnect(
   config: Config,
   adapters: WalletAdapterData[],
-  openModalAsync: ReefKnotModalContextValue['openModalAsync'],
-  options: EagerConnectOptions,
-  onAutoConnect?: () => void,
+  openModalAsync: OpenModalAsync,
+  {
+    connections,
+    onAutoConnect,
+    ...options
+  }: EagerConnectOptions & {
+    connections?: EagerConnections;
+    onAutoConnect?: () => void;
+  },
 ) {
-  const connection = getEagerConnection(config);
+  // A standalone call has no provider state to share.
+  const connection: EagerConnection = connections
+    ? getEagerConnection(connections, config)
+    : {};
   if (connection.attempt) return connection.attempt;
 
   for (const adapter of adapters) {
@@ -96,8 +111,9 @@ export async function tryEagerConnect(
         return result;
       })
       .finally(() => {
-        // A new click needs a fresh attempt. Calls still waiting for a detector keep this record and its result.
-        connections.delete(config);
+        // Remove the entry so a new click can retry.
+        // Calls inside a detector keep this record and receive the same result.
+        connections?.delete(config);
       });
     return connection.attempt;
   }

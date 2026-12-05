@@ -1,10 +1,11 @@
 import type { Config } from 'wagmi';
 import type { Store } from 'mipd';
-import { getEagerConnection } from './eagerConnection';
+import type { EagerConnection } from './eagerConnection';
 import { watchLateProviders } from './watchLateProviders';
 
 type StartLateEagerConnectArgs<T> = {
   config: Config;
+  connection: EagerConnection;
   providersStore: Pick<Store, 'subscribe'>;
   isModalOpen: () => boolean;
   eagerConnect: (options: { canStartConnection: () => boolean }) => Promise<T>;
@@ -15,11 +16,11 @@ type StartLateEagerConnectArgs<T> = {
 // This function tries the eager connection one more time when a provider appears.
 export function startLateEagerConnect<T>({
   config,
+  connection,
   providersStore,
   isModalOpen,
   eagerConnect,
 }: StartLateEagerConnectArgs<T>) {
-  const connection = getEagerConnection(config);
   let cancelled = false;
   let checking = false;
   let retryRequested = false;
