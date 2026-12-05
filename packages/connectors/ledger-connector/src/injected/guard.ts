@@ -34,8 +34,9 @@ export const withUnsupportedMethodsGuard = <TProvider extends EIP1193Provider>(
   const forward = provider.request.bind(provider) as RawRequest;
   const request = (async (args) => {
     if (UNSUPPORTED_METHODS.has(args.method)) {
+      // viem checks this message before it tries eth_sendTransaction.
       throw new UnsupportedProviderMethodError(
-        new Error(`Ledger Live does not support "${args.method}"`),
+        new Error('This request method is not supported'),
         { method: args.method },
       );
     }

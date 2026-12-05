@@ -1,10 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
-import { UnsupportedProviderMethodError, type EIP1193Provider } from 'viem';
+import {
+  createWalletClient,
+  custom,
+  UnsupportedProviderMethodError,
+  type EIP1193Provider,
+} from 'viem';
+import { mainnet } from 'viem/chains';
 import { withUnsupportedMethodsGuard } from '../guard';
 import { FakeInjectedProvider } from './fake-injected-provider';
 
 const setup = () => {
-  const provider = new FakeInjectedProvider({ eth_chainId: () => '0x1' });
+  const provider = new FakeInjectedProvider({
+    eth_chainId: () => '0x1',
+    eth_sendTransaction: () => `0x${'ab'.repeat(32)}`,
+  });
   const guarded = withUnsupportedMethodsGuard(
     provider as unknown as EIP1193Provider,
   );
@@ -26,6 +35,31 @@ describe('withUnsupportedMethodsGuard', () => {
       code: 4200,
     });
     expect(provider.calls).toEqual([]);
+  });
+
+  it('sends an ordinary transaction when viem falls back from wallet_sendCalls', async () => {
+    const { provider, guarded } = setup();
+    const account = '0x0000000000000000000000000000000000000001';
+    const to = '0x0000000000000000000000000000000000000002';
+    const client = createWalletClient({
+      account,
+      chain: mainnet,
+      transport: custom(guarded),
+    });
+
+    await client.sendCalls({
+      calls: [{ to, value: 1n }],
+      experimental_fallback: true,
+    });
+
+    expect(
+      provider.calls.filter(({ method }) => method !== 'eth_chainId'),
+    ).toEqual([
+      {
+        method: 'eth_sendTransaction',
+        params: [{ from: account, to, value: '0x1' }],
+      },
+    ]);
   });
 
   it('passes other methods to the provider', async () => {
