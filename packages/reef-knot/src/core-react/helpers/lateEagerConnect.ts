@@ -48,8 +48,10 @@ export function startLateEagerConnect<T>({
     if (retryRequested && config.state.status === 'disconnected') {
       retryRequested = false;
       if (!isModalOpen()) {
-        // The eager modal handles connection errors. Manual connection remains available.
-        void check().catch(() => {});
+        // A detector can fail before the eager modal opens.
+        void check().catch((error: unknown) => {
+          console.error('Late eager connection failed', error);
+        });
         return;
       }
     }

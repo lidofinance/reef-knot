@@ -324,6 +324,25 @@ describe('useAutoConnect', () => {
       expectLedgerConnected();
     });
 
+    it('reports a late detector error and connects on the next provider announcement', async () => {
+      await mountBeforeLoad();
+      const error = new Error('Detector failed');
+      mocks.detectEagerWallet.mockRejectedValueOnce(error);
+      using report = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      await announce(okxDetail);
+      await wait(50);
+      expect(report).toHaveBeenCalledExactlyOnceWith(
+        'Late eager connection failed',
+        error,
+      );
+      expect(modal.currentModal).toBeUndefined();
+      expect(getConnection(config).status).toBe('disconnected');
+
+      await injectLateWallet();
+      expectLedgerConnected();
+    });
+
     it('connects a wallet that injects on the load event', async () => {
       await mountBeforeLoad();
       expect(getConnection(config).status).toBe('disconnected');
