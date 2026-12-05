@@ -380,6 +380,17 @@ describe('useAutoConnect', () => {
       expectLedgerConnected();
     });
 
+    it('connects a wallet that announces just before discovery ends', async () => {
+      await mountBeforeLoad();
+      await finishLoad();
+      await wait(980);
+      await announce(ledgerLiveDetail);
+      expect(getConnection(config).status).toBe('disconnected');
+
+      await wait(20);
+      expectLedgerConnected();
+    });
+
     it('tries the late connection only once', async () => {
       await mountBeforeLoad();
       await injectLateWallet();
@@ -670,11 +681,14 @@ describe('useAutoConnect', () => {
       expect(mocks.detectEagerWallet).toHaveBeenCalledTimes(2);
     });
 
-    it('stops the watch on unmount', async () => {
+    it('stops the watch and discards a pending announcement on unmount', async () => {
       await mountBeforeLoad();
+      await announce(ledgerLiveDetail);
       await act(async () => root.unmount());
+      await wait(50);
       expect(mocks.listeners.size).toBe(0);
       expect(mocks.onUnsubscribe).toHaveBeenCalledOnce();
+      expect(mocks.detectEagerWallet).toHaveBeenCalledOnce();
       root = createRoot(container);
     });
   });

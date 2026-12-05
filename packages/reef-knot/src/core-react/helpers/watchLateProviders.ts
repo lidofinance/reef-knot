@@ -25,19 +25,22 @@ export const watchLateProviders = ({
 
   const trigger = () => {
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(onChange, DEBOUNCE_MS);
+    debounceTimer = setTimeout(() => {
+      debounceTimer = undefined;
+      onChange();
+    }, DEBOUNCE_MS);
   };
   const onLoad = () => {
     trigger();
     clearTimeout(stopTimer);
-    stopTimer = setTimeout(stop, WAIT_AFTER_LOAD_MS);
+    stopTimer = setTimeout(() => stop(true), WAIT_AFTER_LOAD_MS);
   };
 
   const unsubscribe = providersStore.subscribe(trigger);
   window.addEventListener('ethereum#initialized', trigger);
   window.addEventListener('load', onLoad);
 
-  function stop() {
+  function stop(flushPendingChange = false) {
     if (isStopped) return;
     isStopped = true;
     unsubscribe();
@@ -45,11 +48,13 @@ export const watchLateProviders = ({
     window.removeEventListener('load', onLoad);
     clearTimeout(debounceTimer);
     clearTimeout(stopTimer);
+    // Notify before onStop so it can preserve a pending retry.
+    if (flushPendingChange && debounceTimer !== undefined) onChange();
     onStop?.();
   }
 
   // The page can load before the watch starts. Then the `load` event does not fire again.
   if (document.readyState === 'complete') onLoad();
 
-  return stop;
+  return () => stop();
 };
