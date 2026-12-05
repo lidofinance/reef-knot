@@ -1,129 +1,93 @@
 import type { Config } from 'wagmi';
 import type { Store } from 'mipd';
+import { getEagerConnection } from './eagerConnection';
 import { watchLateProviders } from './watchLateProviders';
 
-type StartLateEagerConnectArgs = {
-  config: Pick<Config, 'state' | 'subscribe'>;
+type StartLateEagerConnectArgs<T> = {
+  config: Config;
   providersStore: Pick<Store, 'subscribe'>;
   isModalOpen: () => boolean;
-  eagerConnect: (options: {
-    canStartConnection: () => boolean;
-    onModalDismissed: () => void;
-  }) => Promise<unknown>;
+  eagerConnect: (options: { canStartConnection: () => boolean }) => Promise<T>;
 };
 
 // Some wallets inject the provider on the page `load` event, after the app mounts.
 // For example, Ledger Live dApp Browser v3. The first eager connection does not find them.
-// This watch tries the eager connection one more time when a provider appears.
-export const startLateEagerConnect = ({
+// This function tries the eager connection one more time when a provider appears.
+export function startLateEagerConnect<T>({
   config,
   providersStore,
   isModalOpen,
   eagerConnect,
-}: StartLateEagerConnectArgs) => {
-  let isStopped = false;
-  let discoveryExpired = false;
-  let isBusy = false;
-  // A request came during another attempt. Try again after it.
-  let retryAfterBusy = false;
-  // Wait for the current connection to fail before trying again.
-  let retryWhenDisconnected = false;
+}: StartLateEagerConnectArgs<T>) {
+  const connection = getEagerConnection(config);
+  let cancelled = false;
+  let checking = false;
+  let retryRequested = false;
+  let expired = false;
 
-  // Do not interrupt a connection in progress or a modal that the user opened.
-  const canStartConnection = () => {
-    if (isStopped) return false;
-    if (config.state.status === 'disconnected' && !isModalOpen()) return true;
-    retryWhenDisconnected = true;
+  function canStartConnection() {
+    // An early click can open the picker before detection finishes. Closing it does not have to trigger a retry.
+    if (cancelled || isModalOpen()) return false;
+    if (config.state.status === 'disconnected') return true;
+    retryRequested = true;
     return false;
-  };
+  }
 
-  const runBusy = async (fn: () => Promise<void>) => {
-    isBusy = true;
+  async function check() {
+    checking = true;
     try {
-      await fn();
+      return await eagerConnect({ canStartConnection });
     } finally {
-      isBusy = false;
-      stopIfDiscoveryFinished();
+      checking = false;
+      resume();
     }
-    if (retryAfterBusy) {
-      retryAfterBusy = false;
-      requestLateConnection();
-    }
-  };
+  }
 
-  const tryLateConnection = () =>
-    runBusy(async () => {
-      try {
-        await eagerConnect({ canStartConnection, onModalDismissed: stop });
-      } catch {
-        // The eager modal shows connection errors. The user can still connect from the wallet modal.
+  function resume() {
+    if (connection.stopDiscovery !== stopDiscovery || checking) return;
+    if (retryRequested && config.state.status === 'disconnected') {
+      retryRequested = false;
+      if (!isModalOpen()) {
+        // The eager modal handles connection errors. Manual connection remains available.
+        void check().catch(() => {});
+        return;
       }
-    });
-
-  // Run a late connection now, or postpone it until the current attempt ends or the wallet disconnects.
-  function requestLateConnection() {
-    if (isStopped) return;
-    if (config.state.status === 'connected') {
-      stop();
-      return;
     }
-    if (isBusy) {
-      retryAfterBusy = true;
-      return;
-    }
-    if (!canStartConnection()) {
-      stopIfDiscoveryFinished();
-      return;
-    }
-    void tryLateConnection();
+    // A provider can arrive before the deadline while a saved wallet is still reconnecting.
+    if (expired && !retryRequested) stopDiscovery();
   }
 
   const stopWatch = watchLateProviders({
     providersStore,
-    onChange: requestLateConnection,
+    onChange: () => {
+      retryRequested = true;
+      resume();
+    },
     onStop: () => {
-      discoveryExpired = true;
-      stopIfDiscoveryFinished();
+      expired = true;
+      resume();
     },
   });
-
-  const unsubscribeStatus = config.subscribe(
+  const unsubscribe = config.subscribe(
     (state) => state.status,
     (status) => {
-      if (status === 'connected') {
-        stop();
-        return;
-      }
-      if (status !== 'disconnected' || !retryWhenDisconnected) return;
-      retryWhenDisconnected = false;
-      requestLateConnection();
+      if (status === 'connected') cancel();
+      else if (status === 'disconnected') resume();
     },
   );
 
-  function stopIfDiscoveryFinished() {
-    if (!discoveryExpired || isBusy || retryAfterBusy) return;
-    if (retryWhenDisconnected && config.state.status !== 'disconnected') return;
-    stop();
-  }
-
-  function stop() {
-    if (isStopped) return;
-    isStopped = true;
+  function stopDiscovery() {
+    if (connection.stopDiscovery !== stopDiscovery) return;
+    delete connection.stopDiscovery;
     stopWatch();
-    unsubscribeStatus();
+    unsubscribe();
   }
 
-  // Run the first eager connection as a busy attempt, so that requests wait for it.
-  const runFirstAttempt = async <T>(
-    connect: (options: { onModalDismissed: () => void }) => Promise<T>,
-  ) => {
-    let result: T | undefined;
-    await runBusy(async () => {
-      result = await connect({ onModalDismissed: stop });
-      if (result) stop();
-    });
-    return result;
-  };
+  function cancel() {
+    cancelled = true;
+    stopDiscovery();
+  }
 
-  return { runFirstAttempt, stop };
-};
+  connection.stopDiscovery = stopDiscovery;
+  return { firstAttempt: check(), stop: cancel };
+}
