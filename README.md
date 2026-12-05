@@ -94,6 +94,8 @@ its icon, how the wallet should be detected and connected, additional metadata a
 
 You can import the default `WalletsListEthereum`, or create a custom list of wallet adapters by including only the wallets you need and excluding the unnecessary ones.
 
+Auto-connect checks adapters marked `autoConnectOnly` in catalog order and uses the first match. In a custom `walletsList`, place wallet-specific adapters such as `ledgerLiveInjected` before `dappBrowserInjected`, which accepts any mobile `window.ethereum` provider.
+
 ### How to Hide a Wallet
 
 To hide a wallet from the Wallet Connection Modal, use the `walletsShown` prop, which is included by default in the configuration returned by `...getDefaultWalletsModalConfig()`.
