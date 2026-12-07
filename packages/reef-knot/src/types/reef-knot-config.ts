@@ -8,6 +8,8 @@ export type ReefKnotProviderConfig = {
 };
 
 export type ReefKnotContextValue = ReefKnotProviderConfig & {
+  /** True until auto-connect finishes, whatever the outcome. */
+  isAutoConnecting: boolean;
   loadingWalletId: string | null;
   setLoadingWalletId: React.Dispatch<React.SetStateAction<string | null>>;
 };

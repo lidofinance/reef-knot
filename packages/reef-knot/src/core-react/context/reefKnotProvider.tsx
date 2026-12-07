@@ -15,20 +15,25 @@ export const ReefKnotProvider = ({
 }: ReefKnotProviderProps) => {
   const [loadingWalletId, setLoadingWalletId] = useState<string | null>(null);
   const { autoConnect } = config;
+  const [isAutoConnectSettled, setIsAutoConnectSettled] = useState(false);
+  const isAutoConnecting = autoConnect && !isAutoConnectSettled;
 
   const contextValue = useMemo(
     () => ({
       ...config,
+      isAutoConnecting,
       loadingWalletId,
       setLoadingWalletId,
     }),
-    [config, loadingWalletId],
+    [config, isAutoConnecting, loadingWalletId],
   );
 
   return (
     <ReefKnotContext.Provider value={contextValue}>
       <ReefKnotModalContextProvider>
-        {autoConnect && <AutoConnect autoConnect />}
+        {autoConnect && (
+          <AutoConnect onSettled={() => setIsAutoConnectSettled(true)} />
+        )}
         {children}
       </ReefKnotModalContextProvider>
     </ReefKnotContext.Provider>

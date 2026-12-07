@@ -1,6 +1,6 @@
 import { useAutoConnect } from '../hooks/useAutoConnect';
 
-export const AutoConnect = ({ autoConnect }: { autoConnect: boolean }) => {
-  useAutoConnect(autoConnect);
+export const AutoConnect = ({ onSettled }: { onSettled?: () => void }) => {
+  useAutoConnect(true, onSettled);
   return null;
 };

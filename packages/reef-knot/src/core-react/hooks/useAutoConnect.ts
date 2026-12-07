@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useConfig, useConnection, useReconnect } from 'wagmi';
 import { injected } from 'wagmi/connectors';
 import type { WalletAdapterData } from '@reef-knot/wallets-helpers';
@@ -44,12 +44,17 @@ const getAnnouncedRdns = (walletId: string, walletData?: WalletAdapterData) => {
   return walletData.type === injected.type ? walletData.rdns : undefined;
 };
 
-export const useAutoConnect = (autoConnectEnabled: boolean) => {
+export const useAutoConnect = (
+  autoConnectEnabled: boolean,
+  onSettled?: () => void,
+) => {
   const config = useConfig();
   const { mutateAsync: reconnectAsync } = useReconnect();
   const { isConnected } = useConnection();
   const { eagerConnect } = useEagerConnect();
   const { walletDataList, onReconnect } = useReefKnotContext();
+  // StrictMode runs the effect twice; reuse the first attempt.
+  const attemptRef = useRef<Promise<void>>();
 
   useEffect(() => {
     // Disconnect clears wagmi's key, so both keys must exist before reconnecting.
@@ -119,7 +124,7 @@ export const useAutoConnect = (autoConnectEnabled: boolean) => {
       }
     };
 
-    void tryReconnect();
+    attemptRef.current ??= tryReconnect().finally(() => onSettled?.());
 
     // No hook deps: do not retry the auto-connect attemption.
     // eslint-disable-next-line react-hooks/exhaustive-deps

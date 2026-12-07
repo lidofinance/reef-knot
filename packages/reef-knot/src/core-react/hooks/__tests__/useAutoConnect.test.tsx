@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   providers: [] as ProviderDetail[],
   listeners: new Set<(providers: ProviderDetail[]) => void>(),
   state: { status: 'disconnected' },
+  termsAccepted: true,
+  onSettled: vi.fn(),
 }));
 vi.mock('wagmi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('wagmi')>()),
@@ -30,7 +32,7 @@ vi.mock('../useEagerConnect', () => ({
   useEagerConnect: () => ({ eagerConnect: async () => null }),
 }));
 vi.mock('../../helpers/checkTermsAccepted', () => ({
-  checkTermsAccepted: () => true,
+  checkTermsAccepted: () => mocks.termsAccepted,
 }));
 vi.mock('../../eip6963', () => ({
   providersStore: {
@@ -65,7 +67,7 @@ vi.mock('../useReefKnotContext', () => ({
 }));
 
 function Probe() {
-  useAutoConnect(true);
+  useAutoConnect(true, mocks.onSettled);
   return null;
 }
 let root: Root;
@@ -86,6 +88,13 @@ const announce = (detail: ProviderDetail) =>
     mocks.providers = [...mocks.providers, detail];
     mocks.listeners.forEach((listener) => listener(mocks.providers));
   });
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((_resolve) => {
+    resolve = _resolve;
+  });
+  return { promise, resolve };
+};
 const okxDetail = {
   info: { rdns: 'com.okex.wallet', name: 'OKX Wallet' },
   provider: {},
@@ -99,6 +108,7 @@ beforeEach(() => {
   mocks.providers = [];
   mocks.listeners.clear();
   mocks.state = { status: 'disconnected' };
+  mocks.termsAccepted = true;
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
@@ -116,6 +126,7 @@ describe('useAutoConnect', () => {
     expect(mocks.reconnect).toHaveBeenCalledExactlyOnceWith({
       connectors: [createMetaMask],
     });
+    expect(mocks.onSettled).toHaveBeenCalledOnce();
   });
   it('reconnects a saved EIP-6963 wallet by rdns', async () => {
     const provider = { info: { rdns: 'org.test', name: 'Test' }, provider: {} };
@@ -160,12 +171,14 @@ describe('useAutoConnect', () => {
       await mountAndWait();
       await wait(999);
       expect(mocks.reconnect).not.toHaveBeenCalled();
+      expect(mocks.onSettled).not.toHaveBeenCalled();
 
       // The connector has no provider now, so wagmi does not authorize it.
       await wait(1);
       expect(mocks.reconnect).toHaveBeenCalledExactlyOnceWith({
         connectors: [createOkx],
       });
+      expect(mocks.onSettled).toHaveBeenCalledOnce();
       expect(mocks.listeners.size).toBe(0);
     });
 
@@ -217,6 +230,47 @@ describe('useAutoConnect', () => {
       await mountAndWait();
       expect(mocks.reconnect).toHaveBeenCalledOnce();
       expect(mocks.listeners.size).toBe(0);
+    });
+  });
+
+  describe('settling', () => {
+    it('settles when there is no saved wallet', async () => {
+      await mountAndWait();
+      expect(mocks.onSettled).toHaveBeenCalledOnce();
+    });
+    it('settles when terms are not accepted', async () => {
+      mocks.termsAccepted = false;
+      save('metaMask', 'metaMask');
+      await mountAndWait();
+      expect(mocks.reconnect).not.toHaveBeenCalled();
+      expect(mocks.onSettled).toHaveBeenCalledOnce();
+    });
+    it('settles when the reconnect rejects', async () => {
+      const unhandled = () => {};
+      process.on('unhandledRejection', unhandled);
+      mocks.reconnect.mockRejectedValueOnce(new Error('boom'));
+      save('metaMask', 'metaMask');
+      await mountAndWait();
+      process.off('unhandledRejection', unhandled);
+      expect(mocks.onSettled).toHaveBeenCalledOnce();
+    });
+    it('settles once, after the first run, in StrictMode', async () => {
+      const pending = deferred<never[]>();
+      mocks.reconnect.mockReturnValueOnce(pending.promise);
+      save('metaMask', 'metaMask');
+      await act(async () =>
+        root.render(
+          <React.StrictMode>
+            <Probe />
+          </React.StrictMode>,
+        ),
+      );
+      await act(async () => vi.advanceTimersByTimeAsync(100));
+      expect(mocks.reconnect).toHaveBeenCalledOnce();
+      expect(mocks.onSettled).not.toHaveBeenCalled();
+
+      await act(async () => pending.resolve([]));
+      expect(mocks.onSettled).toHaveBeenCalledOnce();
     });
   });
 });
