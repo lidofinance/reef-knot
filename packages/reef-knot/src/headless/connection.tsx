@@ -29,6 +29,7 @@ import {
 import type { EIP6963ProviderDetail } from '../core-react';
 import { UserFacingError } from '../core-react/helpers/userFacingError';
 import type { ReefKnotWalletsModalConfig } from '../types/reef-knot-wallets-modal';
+import { useConnectionLifecycleStore } from '../core-react/connectionLifecycle';
 import { sortWalletsList } from './helpers/sortWalletsList';
 import { openWindow } from './helpers/openWindow';
 import { suggestApp } from './helpers/suggestApp';
@@ -36,7 +37,7 @@ import {
   getConnectionErrorMessage,
   isUserRejectedError,
   toConnectionError,
-} from './helpers/getConnectionErrorMessage';
+} from '../core-react/helpers/getConnectionErrorMessage';
 
 export type WalletPickerState = {
   wallets: WalletAdapterData[];
@@ -70,6 +71,13 @@ type ConnectConnectorOptions = {
    */
   expectedAddress?: string;
 };
+type RunOutcome = 'connected' | 'external' | 'skipped' | 'cancelled';
+type RunOptions = {
+  walletId?: string | null;
+  rdns?: string;
+  source?: 'auto' | 'manual';
+  onError?: (error: unknown) => void;
+};
 
 // Ledger handles this separately to reload accounts without an error screen.
 // It is thrown only after cleanup succeeds; cleanup failures remain normal errors.
@@ -96,7 +104,11 @@ type ConnectionContextValue = {
   completeConnection: (walletId: string, rdns?: string) => Promise<void>;
   notifyStart: (id: string) => void;
   setConsent: (checked: boolean) => void;
-  run: (id: string, action: () => Promise<void>) => Promise<void>;
+  run: (
+    id: string,
+    action: (markConnecting: () => void) => Promise<RunOutcome>,
+    options?: RunOptions,
+  ) => Promise<void>;
 };
 const ConnectionContext = createContext<ConnectionContextValue | null>(null);
 
@@ -120,6 +132,7 @@ export function ReefKnotUIProvider({
   const { mutateAsync: connectAsync } = useWagmiConnect();
   const { mutateAsync: disconnectConnectorAsync } = useWagmiDisconnect();
   const { disconnectAsync } = useDisconnect();
+  const lifecycle = useConnectionLifecycleStore();
   const { walletDataList, loadingWalletId, setLoadingWalletId } =
     useReefKnotContext();
   const {
@@ -146,6 +159,7 @@ export function ReefKnotUIProvider({
   const ledgerOpening = useRef(false);
   const providerOpening = useRef(false);
   const actionModal = useRef(currentModal);
+  const actionAttempt = useRef<number>();
   // Remember the completed screen to prevent duplicate success callbacks and closes.
   const completedConnectionModal = useRef<typeof currentModal>();
   const connectedConnectorUid = useRef<string>();
@@ -268,7 +282,11 @@ export function ReefKnotUIProvider({
     modalStateRef.current.modalConfig.onConnectStart?.({ walletId });
   }, []);
   const run = useCallback(
-    async (id: string, action: () => Promise<void>) => {
+    async (
+      id: string,
+      action: (markConnecting: () => void) => Promise<RunOutcome>,
+      { walletId = id, rdns, source = 'manual', onError }: RunOptions = {},
+    ) => {
       if (!modalStateRef.current.termsChecked || locked.current) return;
       locked.current = true;
       connectedConnectorUid.current = undefined;
@@ -277,27 +295,33 @@ export function ReefKnotUIProvider({
           modalStateRef.current.modalStack.length - 1
         ];
       actionModal.current = attemptModal;
+      const attempt = lifecycle?.startAttempt(
+        { source, walletId: walletId ?? undefined, rdns },
+        { stage: 'preparing', scopedToScreen: true },
+      );
+      actionAttempt.current = attempt;
       setLoadingWalletId(id);
       setError(null);
       try {
-        await action();
+        const outcome = await action(() => lifecycle?.setConnecting(attempt));
+        lifecycle?.finishAttempt(attempt, outcome);
       } catch (e) {
+        lifecycle?.failAttempt(attempt, e);
         // A late rejection belongs to the screen that started the attempt,
         // never to a picker opened after that screen was dismissed.
         // A rejection in the wallet is a user choice, so keep the current screen.
         const stack = modalStateRef.current.modalStack;
-        if (
-          alive.current &&
-          stack[stack.length - 1] === attemptModal &&
-          !isUserRejectedError(e)
-        )
-          setError(toConnectionError(e));
+        if (alive.current && stack[stack.length - 1] === attemptModal) {
+          if (onError) onError(e);
+          else if (!isUserRejectedError(e)) setError(toConnectionError(e));
+        }
       } finally {
+        actionAttempt.current = undefined;
         locked.current = false;
         setLoadingWalletId(null);
       }
     },
-    [setLoadingWalletId],
+    [setLoadingWalletId, lifecycle],
   );
 
   const connectConnector = useCallback(
@@ -308,6 +332,7 @@ export function ReefKnotUIProvider({
       await disconnectAsync?.();
       // Ledger disconnect clears the saved path; write the new selection after it.
       beforeConnect?.();
+      lifecycle?.setConnecting(actionAttempt.current);
       let connectorUid: string | undefined;
       const result = await connectAsync({
         connector: (args) => {
@@ -349,7 +374,13 @@ export function ReefKnotUIProvider({
       }
       connectedConnectorUid.current = connectorUid;
     },
-    [disconnectAsync, connectAsync, disconnectConnectorAsync, config],
+    [
+      disconnectAsync,
+      connectAsync,
+      disconnectConnectorAsync,
+      config,
+      lifecycle,
+    ],
   );
   const connectProvider = useCallback(
     async (provider: EIP6963ProviderDetail) => {
@@ -367,15 +398,25 @@ export function ReefKnotUIProvider({
   );
   const selectProvider = useCallback(
     async (provider: EIP6963ProviderDetail) => {
-      await run(provider.info.rdns, async () => {
-        const screen =
-          modalStateRef.current.modalStack[
-            modalStateRef.current.modalStack.length - 1
-          ];
-        if (screen?.type === 'eip6963') await screen.props.onSelect(provider);
-        else await connectProvider(provider);
-        await completeConnection('browserExtension', provider.info.rdns);
-      });
+      await run(
+        provider.info.rdns,
+        async (markConnecting) => {
+          const screen =
+            modalStateRef.current.modalStack[
+              modalStateRef.current.modalStack.length - 1
+            ];
+          if (
+            screen?.type === 'eip6963' &&
+            screen.props.onSelect !== connectProvider
+          ) {
+            markConnecting();
+            await screen.props.onSelect(provider);
+          } else await connectProvider(provider);
+          await completeConnection('browserExtension', provider.info.rdns);
+          return 'connected';
+        },
+        { walletId: 'browserExtension', rdns: provider.info.rdns },
+      );
     },
     [run, connectProvider, completeConnection],
   );
@@ -396,7 +437,17 @@ export function ReefKnotUIProvider({
         isMobileOrTablet &&
         wallet.deeplink
       ) {
-        openWindow(wallet.deeplink);
+        const attempt = lifecycle?.startAttempt(
+          { source: 'manual', walletId: wallet.walletId },
+          { stage: 'preparing', scopedToScreen: true },
+        );
+        try {
+          openWindow(wallet.deeplink);
+          lifecycle?.finishAttempt(attempt, 'external');
+        } catch (cause) {
+          lifecycle?.failAttempt(attempt, cause);
+          throw cause;
+        }
         return;
       }
       modalConfig.onConnectStart?.({ walletId: wallet.walletId });
@@ -439,12 +490,19 @@ export function ReefKnotUIProvider({
           wallet.walletId !== 'browserExtension' &&
           !(await wallet.detector?.())
         ) {
-          if (isMobileOrTablet && wallet.deeplink) openWindow(wallet.deeplink);
-          else if (wallet.downloadURLs) suggestApp(wallet.downloadURLs);
-          return;
+          if (isMobileOrTablet && wallet.deeplink) {
+            openWindow(wallet.deeplink);
+            return 'external';
+          }
+          if (wallet.downloadURLs) {
+            suggestApp(wallet.downloadURLs);
+            return 'external';
+          }
+          return 'skipped';
         }
         await connectConnector(wallet.createConnectorFn);
         await completeConnection(wallet.walletId);
+        return 'connected';
       });
     },
     [
@@ -459,6 +517,7 @@ export function ReefKnotUIProvider({
       run,
       connectConnector,
       completeConnection,
+      lifecycle,
     ],
   );
 

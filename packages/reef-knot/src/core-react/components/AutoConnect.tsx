@@ -1,6 +1,6 @@
-import { useAutoConnect } from '../hooks/useAutoConnect';
+import { useAutoConnectRun } from '../hooks/useAutoConnect';
 
 export const AutoConnect = ({ autoConnect }: { autoConnect: boolean }) => {
-  useAutoConnect(autoConnect);
+  useAutoConnectRun(autoConnect, true);
   return null;
 };

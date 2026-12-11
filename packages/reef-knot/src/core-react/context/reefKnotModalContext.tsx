@@ -1,6 +1,8 @@
 import React, {
   ReactNode,
   createContext,
+  useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -8,6 +10,7 @@ import React, {
 import { useLocalStorage } from '../helpers/useLocalStorage';
 import { LS_KEY_TERMS_ACCEPTANCE } from '../constants';
 import type { EIP6963ProviderDetail } from '../eip6963';
+import { useConnectionLifecycleStore } from '../connectionLifecycle';
 
 /// MODAL STATE
 
@@ -34,6 +37,8 @@ export type ModalTypes =
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         tryConnection: () => Promise<any>;
         initialError?: Error;
+        walletId?: string;
+        source?: 'auto' | 'manual';
       };
     }
   | {
@@ -82,28 +87,45 @@ ReefKnotModalContext.displayName = 'ReefKnotModalContext';
 export const ReefKnotModalContextProvider = ({
   children,
 }: React.PropsWithChildren) => {
-  const [termsChecked, setTermsChecked] = useLocalStorage(
+  const [termsChecked, saveTermsChecked] = useLocalStorage(
     LS_KEY_TERMS_ACCEPTANCE,
     false,
   );
   const [modalStack, updateModalStack] = useState<ModalStateEntry[]>([]);
   const modalStackRef = useRef<ModalStateEntry[]>([]);
+  const lifecycle = useConnectionLifecycleStore();
+  const termsRef = useRef(termsChecked);
+  const setTermsChecked = useCallback(
+    (checked: boolean) => {
+      saveTermsChecked(checked);
+      termsRef.current = checked;
+      lifecycle?.setScreen(modalStackRef.current, checked);
+    },
+    [lifecycle, saveTermsChecked],
+  );
+  useEffect(() => {
+    termsRef.current = termsChecked;
+    lifecycle?.setScreen(modalStackRef.current, termsChecked);
+  }, [lifecycle, termsChecked]);
   const stableCallbacks = useMemo(() => {
+    const setStack = (next: ModalStateEntry[], connected = false) => {
+      modalStackRef.current = next;
+      updateModalStack(next);
+      lifecycle?.setScreen(next, termsRef.current, connected);
+    };
     const closeModal = (result: ModalResult) => {
       const old = modalStackRef.current;
       const modal = old[old.length - 1];
       const next = old.slice(0, -1);
 
-      modalStackRef.current = next;
-      updateModalStack(next);
+      setStack(next, result.connected);
       modal?.onClose(result);
     };
     return {
       openModal: ({ onClose = NOOP, ...props }: ModalOpenParams) => {
         const next = [...modalStackRef.current, { ...props, onClose }];
 
-        modalStackRef.current = next;
-        updateModalStack(next);
+        setStack(next);
       },
       openModalAsync: async (params: AsyncModalOpenParams) => {
         return new Promise<ModalResult>((resolve) => {
@@ -117,8 +139,7 @@ export const ReefKnotModalContextProvider = ({
             } as ModalStateEntry,
           ];
 
-          modalStackRef.current = next;
-          updateModalStack(next);
+          setStack(next);
         });
       },
       closeModal,
@@ -126,14 +147,13 @@ export const ReefKnotModalContextProvider = ({
       forceCloseAllModals: () => {
         const old = modalStackRef.current;
 
-        modalStackRef.current = [];
+        setStack([]);
         for (let i = old.length - 1; i >= 0; i -= 1) {
           old[i]?.onClose({ connected: false });
         }
-        updateModalStack([]);
       },
     };
-  }, []);
+  }, [lifecycle]);
 
   const contextValue = useMemo(
     () => ({

@@ -4,12 +4,15 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
   // State to store our value
   // Pass initial state function to useState so logic is only executed once
   const [storedValue, setStoredValue] = useState<T>(() => {
-    let item;
-    if (typeof window !== 'undefined') {
-      item = window.localStorage?.getItem(key);
+    try {
+      const item =
+        typeof window === 'undefined'
+          ? null
+          : window.localStorage?.getItem(key);
+      return item ? (JSON.parse(item) as T) : initialValue;
+    } catch {
+      return initialValue;
     }
-    // Parse stored json or if none return initialValue
-    return item ? (JSON.parse(item) as T) : initialValue;
   });
 
   // Return a wrapped version of useState's setter function that persists the new value to localStorage.

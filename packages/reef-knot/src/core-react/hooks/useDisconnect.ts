@@ -7,10 +7,12 @@ import {
 import { useReefKnotContext } from './useReefKnotContext';
 import { useReefKnotModal } from './useReefKnotModal';
 import { LS_KEY_RECONNECT_WALLET_ID } from '../constants';
+import { useConnectionLifecycleStore } from '../connectionLifecycle';
 
 const useDisconnectCleaningStorage = () => {
   const config = useConfig();
   const { mutateAsync } = useDisconnectWagmi();
+  const lifecycle = useConnectionLifecycleStore();
 
   const disconnectAsync = useCallback(async () => {
     // Wagmi keeps the old connection when another wallet connects.
@@ -18,22 +20,27 @@ const useDisconnectCleaningStorage = () => {
     const connectors = [...config.state.connections.values()].map(
       (connection) => connection.connector,
     );
-    const errors: unknown[] = [];
-    // One at a time: each wagmi disconnect changes the shared connections map.
-    for (const connector of connectors) {
-      // Keep going, so one failing wallet does not keep the others connected.
-      await mutateAsync({ connector }).catch((e: unknown) => errors.push(e));
+    lifecycle?.startDisconnect();
+    try {
+      const errors: unknown[] = [];
+      // One at a time: each wagmi disconnect changes the shared connections map.
+      for (const connector of connectors) {
+        // Keep going, so one failing wallet does not keep the others connected.
+        await mutateAsync({ connector }).catch((e: unknown) => errors.push(e));
+      }
+      // Wagmi writes recentConnectorId while it finishes a disconnect, so clear the keys after that.
+      // Clear them even if a wallet failed. A page reload must not connect that wallet again.
+      await Promise.all([
+        config.storage?.removeItem('recentConnectorId'),
+        config.storage?.removeItem(LS_KEY_RECONNECT_WALLET_ID),
+      ]);
+      if (errors.length) throw errors[0];
+    } catch (cause) {
+      lifecycle?.endDisconnect({ cause });
+      throw cause;
     }
-    // Wagmi writes recentConnectorId while it finishes a disconnect.
-    // Clear the keys after that, and before a new connection saves its own keys.
-    // Clear them even if a wallet failed: the user asked to disconnect,
-    // so a page reload must not connect that wallet again.
-    await Promise.all([
-      config.storage?.removeItem('recentConnectorId'),
-      config.storage?.removeItem(LS_KEY_RECONNECT_WALLET_ID),
-    ]);
-    if (errors.length) throw errors[0];
-  }, [config, mutateAsync]);
+    lifecycle?.endDisconnect();
+  }, [config, mutateAsync, lifecycle]);
 
   // For callers that don't wait. Like wagmi's mutate, it does not throw.
   const disconnect = useCallback(() => {

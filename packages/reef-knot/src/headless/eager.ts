@@ -13,11 +13,17 @@ export function useEagerConnectScreen(config?: ReefKnotWalletsModalConfig) {
   const isLoading = connection.busy;
   const connect = useCallback(async () => {
     if (!props || !termsChecked) return;
-    await connection.run('eager', async () => {
-      await props.tryConnection();
-      // A cancelled request must not close a newly opened screen.
-      if (latest.current === currentModal) closeModal({ connected: true });
-    });
+    await connection.run(
+      'eager',
+      async (markConnecting) => {
+        markConnecting();
+        await props.tryConnection();
+        // A cancelled request must not close a newly opened screen.
+        if (latest.current === currentModal) closeModal({ connected: true });
+        return 'connected';
+      },
+      { walletId: props.walletId ?? null, source: props.source },
+    );
   }, [props, termsChecked, closeModal, connection, currentModal]);
   return {
     error,

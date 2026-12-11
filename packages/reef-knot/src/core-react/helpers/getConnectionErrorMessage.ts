@@ -1,6 +1,6 @@
 import type { Chain } from 'viem';
-import { getUnsupportedChainError } from '../../core-react/helpers/getUnsupportedChainError';
-import { UserFacingError } from '../../core-react/helpers/userFacingError';
+import { getUnsupportedChainError } from './getUnsupportedChainError';
+import { UserFacingError } from './userFacingError';
 
 type Chains = readonly [Chain, ...Chain[]];
 type ErrorFields = Record<string, unknown>;

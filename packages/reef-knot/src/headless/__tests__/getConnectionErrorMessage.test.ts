@@ -14,7 +14,7 @@ import {
   isRequestPendingError,
   isUserRejectedError,
   toConnectionError,
-} from '../helpers/getConnectionErrorMessage';
+} from '../../core-react/helpers/getConnectionErrorMessage';
 
 describe('isUserRejectedError', () => {
   it.each([

@@ -13,3 +13,11 @@ export type {
 } from './context/reefKnotModalContext';
 export { providersStore } from './eip6963';
 export type { EIP6963ProviderDetail } from './eip6963';
+export type {
+  WalletConnectionAttempt,
+  WalletConnectionFailure,
+  WalletConnectionLifecycle,
+  WalletConnectionLifecycleEvent,
+  WalletConnectionResult,
+  WalletAutoConnection,
+} from './connectionLifecycle';
