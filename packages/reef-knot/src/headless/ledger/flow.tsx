@@ -12,7 +12,7 @@ import { idLedgerHid } from '@reef-knot/ledger-connector';
 import { interceptLedgerError } from '../../core-react/helpers';
 import { useReefKnotContext } from '../../core-react';
 import { AccountMismatchError, useConnectionContext } from '../connection';
-import { getConnectionErrorMessage } from '../helpers/getConnectionErrorMessage';
+import { getConnectionErrorMessage } from '../../core-react/helpers/getConnectionErrorMessage';
 import { LedgerContextProvider } from './LedgerContext';
 import { useLedgerAccounts, useLedgerContext } from './hooks';
 import { DERIVATION_PATHS } from './constants';
@@ -95,30 +95,36 @@ function LedgerFlowOwner({
         )
       )
         return;
-      await flow.run(idLedgerHid, async () => {
-        const wallet = walletDataList.find((w) => w.walletId === idLedgerHid);
-        if (!wallet) return;
-        // The picker and connector cannot hold the same HID device at once.
-        // Release the picker transport, but keep its screen during the switch.
-        await transport.disconnectTransport(true);
-        try {
+      await flow.run(
+        idLedgerHid,
+        async () => {
+          const wallet = walletDataList.find((w) => w.walletId === idLedgerHid);
+          if (!wallet) return 'skipped';
+          // The picker and connector cannot hold the same HID device at once.
+          // Release the picker transport, but keep its screen during the switch.
+          await transport.disconnectTransport(true);
           await flow.connectConnector(wallet.createConnectorFn, {
             beforeConnect: () => saveLedgerDerivationPath(account.path),
             expectedAddress: account.address,
           });
-          if (!alive.current) return;
+          // The connector already started, so this is not 'skipped'.
+          if (!alive.current) return 'cancelled';
           await flow.completeConnection(wallet.walletId);
-        } catch (e) {
-          if (!alive.current) return;
-          if (e instanceof AccountMismatchError) {
-            // The cached list may belong to a different device. Read it again
-            // so the next selection uses accounts from the current Ledger.
-            restartSession(derivationPath);
-            return;
-          }
-          transport.setError(interceptLedgerError(e as Error));
-        }
-      });
+          return 'connected';
+        },
+        {
+          onError: (e) => {
+            if (!alive.current) return;
+            if (e instanceof AccountMismatchError) {
+              // The cached list may belong to a different device. Read it again
+              // so the next selection uses accounts from the current Ledger.
+              restartSession(derivationPath);
+              return;
+            }
+            transport.setError(interceptLedgerError(e as Error));
+          },
+        },
+      );
     },
     [accounts, flow, walletDataList, transport, restartSession, derivationPath],
   );

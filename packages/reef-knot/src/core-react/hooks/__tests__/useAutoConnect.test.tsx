@@ -134,6 +134,25 @@ describe('useAutoConnect', () => {
     await mountAndWait();
     expect(mocks.reconnect).not.toHaveBeenCalled();
   });
+  it('keeps a reconnect error visible without the lifecycle store', async () => {
+    const error = new Error('Reconnect failed');
+    mocks.reconnect.mockRejectedValueOnce(error);
+    const rejected = vi.fn();
+    // Replace the Vitest handler for this test only. It fails the run on any unhandled rejection.
+    const handlers = process.listeners('unhandledRejection');
+    process.removeAllListeners('unhandledRejection');
+    process.on('unhandledRejection', rejected);
+    try {
+      save('metaMask', 'metaMask');
+      await mountAndWait();
+      vi.useRealTimers();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(rejected).toHaveBeenCalledWith(error, expect.anything());
+    } finally {
+      process.off('unhandledRejection', rejected);
+      handlers.forEach((handler) => process.on('unhandledRejection', handler));
+    }
+  });
   it('uses the keys stored after the discovery delay', async () => {
     save('ledgerHID', 'ledgerHID');
     await mountAndWait(() => save('metaMask', 'metaMask'));

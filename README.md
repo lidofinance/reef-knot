@@ -85,6 +85,8 @@ The `getDefaultWalletsModalConfig` function provides default configuration optio
 
 Providers, headless hooks, configuration types and the default wallet list are exported from `reef-knot`. UI components are exported from `@reef-knot/ui-lido-legacy` or `@reef-knot/ui-lido`. See [headless UI and migration](docs/headless-ui.md).
 
+For loading states, connection attempts and subscriptions, see the [wallet connection lifecycle guide](docs/wallet-connection-lifecycle.md).
+
 ### WalletsListEthereum
 
 `WalletsListEthereum` is a default list of wallet adapters.  

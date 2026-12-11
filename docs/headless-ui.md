@@ -55,6 +55,10 @@ const result = await startConnection(); // { connected: boolean }
 
 The promise resolves when eager connection finishes or the picker is closed. The deprecated `useConnect().connect()` API remains available with the same behavior and result.
 
+## Wallet connection lifecycle
+
+Use `useWalletConnectionLifecycle()` inside `ReefKnotProvider` to render wallet status anywhere in your app. Use `isWalletResolving` for the initial loading state, `autoConnection` for the current step of the automatic connection, `sessionStatus` for the live wagmi session, and `isBusy` to disable the Connect button while work runs. For setup, all status values, and examples of manual connection and events, see the [wallet connection lifecycle guide](wallet-connection-lifecycle.md).
+
 ## Custom UI
 
 Mount `ReefKnotUIProvider` inside `ReefKnotProvider`, with the modal configuration. It owns discovery, search, errors and connection actions. Multiple hook consumers share this owner; mounting separate owners for the same UI is unnecessary.

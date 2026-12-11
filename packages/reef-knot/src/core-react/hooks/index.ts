@@ -1,5 +1,5 @@
 export * from './useReefKnotContext';
-export * from './useAutoConnect';
+export { useAutoConnect } from './useAutoConnect';
 export * from './useAutoConnectCheck';
 export * from './useEagerConnect';
 export * from './useDisconnect';
@@ -8,3 +8,4 @@ export * from './useConnect';
 export * from './useConnectionFlow';
 export * from './useReefKnotModal';
 export * from './useEIP6963Providers';
+export * from './useWalletConnectionLifecycle';

@@ -1,5 +1,23 @@
 # reef-knot
 
+## 9.1.0
+
+### Added
+
+- Add `useWalletConnectionLifecycle()`. It shows what Reef Knot does with the wallet: the automatic connection step, the session status, the modal screen, connection attempts, the last result and disconnection. Use `isWalletResolving` to show a placeholder while the wallet is restored on page load, and `isBusy` to disable the Connect button.
+- Add `useWalletConnectionLifecycleEvents()` to get each lifecycle change with the previous and the current state.
+- Export the `WalletConnectionLifecycle`, `WalletAutoConnection`, `WalletConnectionAttempt`, `WalletConnectionResult`, `WalletConnectionFailure` and `WalletConnectionLifecycleEvent` types.
+- Add a [wallet connection lifecycle guide](../../docs/wallet-connection-lifecycle.md).
+- Document when `onAutoConnect` and `onReconnect` run.
+
+### Fixed
+
+- Stop the automatic connection when `ReefKnotProvider` unmounts, also while it waits for an EIP-6963 announcement.
+- `useAutoConnect()` now starts the automatic connection when its argument changes from `false` to `true`.
+- Do not restore the saved wallet if the user connected a wallet or started a manual connection while Reef Knot waited.
+- Show a readable error on the eager screen when a wallet throws a value that is not an `Error`.
+- Do not crash on render when local storage contains a value that is not valid JSON.
+
 ## 9.0.0
 
 ### Breaking changes

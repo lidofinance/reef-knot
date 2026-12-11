@@ -2,20 +2,31 @@ import { useCallback } from 'react';
 import { useAutoConnectCheck } from './useAutoConnectCheck';
 import { useEagerConnect } from './useEagerConnect';
 import { useReefKnotModal } from './useReefKnotModal';
+import { useConnectionLifecycleStore } from '../connectionLifecycle';
 
 /** Starts eager connection or wallet selection and returns the outcome of that flow. */
 export const useConnectionFlow = () => {
   const { openModalAsync } = useReefKnotModal();
   const { checkIfShouldAutoConnect } = useAutoConnectCheck();
   const { eagerConnect } = useEagerConnect();
+  const lifecycle = useConnectionLifecycleStore();
 
   const startConnection = useCallback(async () => {
-    if (await checkIfShouldAutoConnect()) {
-      const result = await eagerConnect();
-      return { connected: !!result };
-    } else {
-      return openModalAsync({ type: 'wallet' });
+    const endChecking = lifecycle?.startChecking();
+    let eager: boolean;
+    try {
+      eager = await checkIfShouldAutoConnect();
+    } catch (cause) {
+      endChecking?.({ cause });
+      throw cause;
     }
-  }, [checkIfShouldAutoConnect, eagerConnect, openModalAsync]);
+    if (eager) {
+      const result = eagerConnect();
+      endChecking?.();
+      return { connected: !!(await result) };
+    }
+    endChecking?.();
+    return openModalAsync({ type: 'wallet' });
+  }, [checkIfShouldAutoConnect, eagerConnect, openModalAsync, lifecycle]);
   return { startConnection };
 };
