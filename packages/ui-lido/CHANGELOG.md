@@ -1,5 +1,9 @@
 # @reef-knot/ui-lido
 
+## 1.1.0
+
+- Require `@lidofinance/lido-app-ui` `^2.0.0`. Version 1.x is no longer supported.
+
 ## 1.0.0
 
 - Add a wallet modal for Reef Knot 9 using Lido App UI, with wallet search, Terms, connection errors, EIP-6963 selection and Ledger screens.

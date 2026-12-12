@@ -14,7 +14,7 @@
   "dependencies": {
     "@coinbase/wallet-sdk": "^4.4.0",
     "@inline-svg-unique-id/react": "^1.2.3",
-    "@lidofinance/lido-app-ui": "1.16.0",
+    "@lidofinance/lido-app-ui": "2.5.0",
     "@lidofinance/lido-ethereum-sdk": "4.9.0",
     "@lidofinance/lido-ui": "^3.45.0",
     "@metamask/connect-evm": "^2.1.1",
