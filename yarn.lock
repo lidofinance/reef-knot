@@ -2865,18 +2865,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lidofinance/lido-app-ui@npm:1.16.0, @lidofinance/lido-app-ui@npm:^1.16.0":
-  version: 1.16.0
-  resolution: "@lidofinance/lido-app-ui@npm:1.16.0"
+"@lidofinance/lido-app-ui@npm:2.5.0, @lidofinance/lido-app-ui@npm:^2.5.0":
+  version: 2.5.0
+  resolution: "@lidofinance/lido-app-ui@npm:2.5.0"
   dependencies:
-    "@lidofinance/lido-shared-ui": "npm:^1.1.5"
+    "@lidofinance/lido-shared-ui": "npm:^1.1.6"
     classnames: "npm:2.5.1"
     react-jazzicon: "npm:1.0.4"
   peerDependencies:
     "@inline-svg-unique-id/react": ^1.2.3
     react: ^18
     react-dom: ^18
-  checksum: 10/9865dd6ac7f5ae9dce8368aec4f01712b6793f0949155afc7b83987a4b2142aa1dfaf0d051971e7f5cb01ab497c5a81321cd72eee738c1f5772b0ecd99a40431
+  checksum: 10/ec7808af75a605657d12c9bea51871167920a8c7295efc00a6ca508d7f9b1d00e0ea812fefb7760f61e8f84be54e4c851ea698ef655e337ac276f5e12d615a47
   languageName: node
   linkType: hard
 
@@ -2896,16 +2896,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lidofinance/lido-shared-ui@npm:^1.1.5":
-  version: 1.1.5
-  resolution: "@lidofinance/lido-shared-ui@npm:1.1.5"
+"@lidofinance/lido-shared-ui@npm:^1.1.6":
+  version: 1.1.6
+  resolution: "@lidofinance/lido-shared-ui@npm:1.1.6"
   dependencies:
     classnames: "npm:2.5.1"
     ua-parser-js: "npm:2.0.10"
   peerDependencies:
     react: ^18
     react-dom: ^18
-  checksum: 10/34f71cdd3305b03c8c017bc42c09cd2cb2f1f6bda97d42cfbf7b362473db1a468a02c57310996ee474f2f64f944cd04006526984f81b1fe0a91e3e04e34a3b10
+  checksum: 10/27b26c74641078f57454e9476f416522320f8fbddf911b6e591371b3bb3362a08469bf5eeb53231c267c5df5dc8441d7dde866eebc0ad4b0c1e6bb3ac09f1d37
   languageName: node
   linkType: hard
 
@@ -3972,7 +3972,7 @@ __metadata:
   resolution: "@reef-knot/ui-lido@workspace:packages/ui-lido"
   dependencies:
     "@inline-svg-unique-id/react": "npm:^1.2.3"
-    "@lidofinance/lido-app-ui": "npm:^1.16.0"
+    "@lidofinance/lido-app-ui": "npm:^2.5.0"
     "@tanstack/react-query": "npm:^5.103.2"
     "@types/react": "npm:18.2.48"
     "@types/react-dom": "npm:18.2.17"
@@ -3984,7 +3984,7 @@ __metadata:
     tsconfig: "npm:*"
     vitest: "npm:^4.1.12"
   peerDependencies:
-    "@lidofinance/lido-app-ui": ^1.16.0
+    "@lidofinance/lido-app-ui": ^2.0.0
     react: ^18
     react-dom: ^18
     reef-knot: ^9
@@ -9458,7 +9458,7 @@ __metadata:
     "@babel/core": "npm:^7.29.7"
     "@coinbase/wallet-sdk": "npm:^4.4.0"
     "@inline-svg-unique-id/react": "npm:^1.2.3"
-    "@lidofinance/lido-app-ui": "npm:1.16.0"
+    "@lidofinance/lido-app-ui": "npm:2.5.0"
     "@lidofinance/lido-ethereum-sdk": "npm:4.9.0"
     "@lidofinance/lido-ui": "npm:^3.45.0"
     "@metamask/connect-evm": "npm:^2.1.1"
