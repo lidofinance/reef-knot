@@ -793,22 +793,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lidofinance/browser-service@npm:1.12.0":
-  version: 1.12.0
-  resolution: "@lidofinance/browser-service@npm:1.12.0"
+"@lidofinance/browser-service@npm:1.12.3":
+  version: 1.12.3
+  resolution: "@lidofinance/browser-service@npm:1.12.3"
   dependencies:
     "@lidofinance/wallets-testing-extensions": "npm:1.3.1"
-    "@lidofinance/wallets-testing-nodes": "npm:1.10.0"
-    "@lidofinance/wallets-testing-wallets": "npm:1.53.0"
+    "@lidofinance/wallets-testing-nodes": "npm:1.11.0"
+    "@lidofinance/wallets-testing-wallets": "npm:1.53.2"
   peerDependencies:
     "@playwright/test": ^1.51.1
-  checksum: 10/8537c08c3bb3fcbcb127a3a46ee0c94c68788fc6c591b4aa455b405a0d6082e7007f23bd3e114879047a057f4a0bb1d048f9a3c94a7fb3b1e1087730534c3030
+  checksum: 10/428cf3e83c511a2fe80bf0421093d8a72d13e3547ddf72a62c18939b19eca55d7dfb27c891a1b10a8efcfa6798c4d05ad6ac7f5596ee03dbc75a4b783972bece
   languageName: node
   linkType: hard
 
-"@lidofinance/lido-ethereum-sdk@npm:4.9.0":
-  version: 4.9.0
-  resolution: "@lidofinance/lido-ethereum-sdk@npm:4.9.0"
+"@lidofinance/lido-ethereum-sdk@npm:4.11.0":
+  version: 4.11.0
+  resolution: "@lidofinance/lido-ethereum-sdk@npm:4.11.0"
   dependencies:
     "@openzeppelin/merkle-tree": "npm:^1.0.8"
     blockstore-core: "npm:^5.0.4"
@@ -818,7 +818,7 @@ __metadata:
     multiformats: "npm:^13.4.0"
   peerDependencies:
     viem: ^2.45.0
-  checksum: 10/2b3ca9378c40d45883b406ffbae5292707bef2419e5d5feb79b19b49980ec595f3c85a619c8fb72f016afcc5de6b4488ef91cca3c59cc997004baeba275c68bc
+  checksum: 10/515e3b932c51a31d9c3eee1dfa8f20aade20f841940d78bbb9fbc915111a50a2804f8ccf16b6b9972d42a526d6a624e93f1310d1914599593954a7935708bcdb
   languageName: node
   linkType: hard
 
@@ -848,9 +848,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lidofinance/wallets-testing-nodes@npm:1.10.0":
-  version: 1.10.0
-  resolution: "@lidofinance/wallets-testing-nodes@npm:1.10.0"
+"@lidofinance/wallets-testing-nodes@npm:1.11.0":
+  version: 1.11.0
+  resolution: "@lidofinance/wallets-testing-nodes@npm:1.11.0"
   dependencies:
     "@nestjs/common": "npm:^10.0.0"
     ethers: "npm:^5.8.0"
@@ -858,13 +858,13 @@ __metadata:
     rxjs: "npm:^7.5.6"
   peerDependencies:
     "@playwright/test": ^1.51.1
-  checksum: 10/2c37aef459fcae168204330c2310c12a1c2edd13564fde2e55b7fdcd108c100a4c9953dc9fa3710bec123fa161738dd13196ba2ddcbca8c801bb4c5c05bda75b
+  checksum: 10/cd8ca72bac6e14c45c841c8b61e8bf64bc0ce73a335ab167896e962784acb633a0407633fbd7eb6ad5f74584675cb3c42ad689fa7c5950048309e8d007cf2bb2
   languageName: node
   linkType: hard
 
-"@lidofinance/wallets-testing-wallets@npm:1.53.0":
-  version: 1.53.0
-  resolution: "@lidofinance/wallets-testing-wallets@npm:1.53.0"
+"@lidofinance/wallets-testing-wallets@npm:1.53.2":
+  version: 1.53.2
+  resolution: "@lidofinance/wallets-testing-wallets@npm:1.53.2"
   dependencies:
     "@walletconnect/sign-client": "npm:2.23.4"
     big.js: "npm:^6.2.1"
@@ -874,7 +874,7 @@ __metadata:
     viem: "npm:^2.28.4"
   peerDependencies:
     "@playwright/test": ^1.51.1
-  checksum: 10/8a69172a0269395691594de6e3cf84456d3b783f9c71b33e44ab09cfc9b07d4718ddb18f216efe2cad07de7ef69250749aa64ca44e59ff908fc3d92942877595
+  checksum: 10/109b99ab862efbd1799afb0b7916efda06906050e86696a84eedf166d7f8421ff26342aa5437d9464b43331d55e4fbfd5b51bc11be571e448ef7c97f9a26e16e
   languageName: node
   linkType: hard
 
@@ -1092,6 +1092,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@noble/post-quantum@npm:0.4.1":
+  version: 0.4.1
+  resolution: "@noble/post-quantum@npm:0.4.1"
+  dependencies:
+    "@noble/hashes": "npm:1.8.0"
+  checksum: 10/8a7c008ddf8132172ad26dc2cbdc0b14a7ba46801a494f4444dcdef1287f772259a86d7ccec270eb4eb70a1fa3c9dacd5af46c2a0e2b2a19658a62a0325c9df5
+  languageName: node
+  linkType: hard
+
 "@openzeppelin/merkle-tree@npm:^1.0.8":
   version: 1.0.8
   resolution: "@openzeppelin/merkle-tree@npm:1.0.8"
@@ -1109,14 +1118,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/test@npm:^1.63.0":
-  version: 1.63.0
-  resolution: "@playwright/test@npm:1.63.0"
+"@playwright/test@npm:^1.66.1":
+  version: 1.66.1
+  resolution: "@playwright/test@npm:1.66.1"
   dependencies:
-    playwright: "npm:1.63.0"
+    playwright: "npm:1.66.1"
   bin:
     playwright: cli.js
-  checksum: 10/b5e561b8f11488b8062b98c5cf975740f48ae7e9b455fb7152e0fb90d8e13f20c3c3ae6a15833655364246b99f5a46f6601daa5a9eef01de5004c8be7e2b3af3
+  checksum: 10/bf28868422d0af59e5ce08abc157026846b29a40f7a5a0478a1d30a1fd3d245e3c71f392c9006ad40e7d681a3640a03b6ccca75dd562375ddae92ff4e4566a5b
   languageName: node
   linkType: hard
 
@@ -2367,7 +2376,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"axios@npm:^1.10.0, axios@npm:^1.16.0, axios@npm:^1.18.1":
+"axios@npm:^1.10.0":
   version: 1.20.0
   resolution: "axios@npm:1.20.0"
   dependencies:
@@ -2376,6 +2385,17 @@ __metadata:
     https-proxy-agent: "npm:^5.0.1"
     proxy-from-env: "npm:^2.1.0"
   checksum: 10/0376b6178baecbe0f5d36088f5b5f6c21362ce301e0731f77172f9c89be740bdee20d8ae6ab186340d7cb752020c6a4f1381290e5a5cd10f6f9003941615ac77
+  languageName: node
+  linkType: hard
+
+"axios@npm:^1.20.0":
+  version: 1.23.0
+  resolution: "axios@npm:1.23.0"
+  dependencies:
+    follow-redirects: "npm:^1.16.2"
+    form-data: "npm:^4.0.6"
+    https-proxy-agent: "npm:^5.0.1"
+  checksum: 10/dc49d13781988109b19e2e23ca190f257ff23494c65fd704203d4700892b2e4370aa80e70d1be45afcfe57771aecfb8a82474bc37e18b0c4ef4ada4e7ec63ba9
   languageName: node
   linkType: hard
 
@@ -3564,7 +3584,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"follow-redirects@npm:^1.16.0":
+"follow-redirects@npm:^1.16.0, follow-redirects@npm:^1.16.2":
   version: 1.16.3
   resolution: "follow-redirects@npm:1.16.3"
   peerDependenciesMeta:
@@ -4981,6 +5001,31 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ox@npm:0.16.9":
+  version: 0.16.9
+  resolution: "ox@npm:0.16.9"
+  dependencies:
+    "@adraffy/ens-normalize": "npm:^1.11.0"
+    "@noble/ciphers": "npm:^1.3.0"
+    "@noble/curves": "npm:1.9.1"
+    "@noble/hashes": "npm:^1.8.0"
+    "@noble/post-quantum": "npm:0.4.1"
+    "@scure/bip32": "npm:^1.7.0"
+    "@scure/bip39": "npm:^1.6.0"
+    abitype: "npm:^1.2.3"
+    eventemitter3: "npm:5.0.1"
+  peerDependencies:
+    fastslhdsa: ^0.1.0
+    typescript: ">=5.4.0"
+  peerDependenciesMeta:
+    fastslhdsa:
+      optional: true
+    typescript:
+      optional: true
+  checksum: 10/81327b4ca3ea443039b7f66196dda72131fd0dc110ed64fd3674398bac59f55892fbe996b103303f5ca293e1ab37377d4eec60d18dbad49428de8d48327f99c6
+  languageName: node
+  linkType: hard
+
 "ox@npm:0.9.3":
   version: 0.9.3
   resolution: "ox@npm:0.9.3"
@@ -5137,35 +5182,35 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.63.0":
-  version: 1.63.0
-  resolution: "playwright-core@npm:1.63.0"
+"playwright-core@npm:1.66.1":
+  version: 1.66.1
+  resolution: "playwright-core@npm:1.66.1"
   bin:
     playwright-core: cli.js
-  checksum: 10/d0f7c70786f5e08aa7553a77ba28c07427086e323ae8c4126a647debd8181966dc11d6f8fe1462f2a776ad60c95451b08f01fbee17b11e69a5bd9a2070fe75a6
+  checksum: 10/0211da43a7dcc60b3b4d15cd730ca9d550f2be1fff593a2c29a7db1f7900056d56afd14cc9a201c6e0f3545144f9d2799bca79adf660f3aeb7dbda26a41c685a
   languageName: node
   linkType: hard
 
-"playwright-qase-reporter@npm:2.7.0":
-  version: 2.7.0
-  resolution: "playwright-qase-reporter@npm:2.7.0"
+"playwright-qase-reporter@npm:2.11.0":
+  version: 2.11.0
+  resolution: "playwright-qase-reporter@npm:2.11.0"
   dependencies:
-    qase-javascript-commons: "npm:~2.9.0"
+    qase-javascript-commons: "npm:~2.13.0"
     uuid: "npm:11.1.1"
   peerDependencies:
     "@playwright/test": ">=1.16.3"
-  checksum: 10/c3c10ee13ef45880a3494dc7861c2c34f001fb175b0998eb90cc204b1228db86e602b28b13df2e80ecb86e3e6958b7eeace7eb5ce2f4ab49bae02f76e4a63618
+  checksum: 10/27fb17419e9b25e27505a8e603671cf127758c3ce867959bec1cdc130af2b51ea363351aebe7b259b4c9d310893d48865c554883ac4d65d2f3a4da49c177fb83
   languageName: node
   linkType: hard
 
-"playwright@npm:1.63.0":
-  version: 1.63.0
-  resolution: "playwright@npm:1.63.0"
+"playwright@npm:1.66.1":
+  version: 1.66.1
+  resolution: "playwright@npm:1.66.1"
   dependencies:
-    playwright-core: "npm:1.63.0"
+    playwright-core: "npm:1.66.1"
   bin:
     playwright: cli.js
-  checksum: 10/ec87c22888148603a8955bc2a092f416455af931fe53925b9143ce333b83e42a6d8c159c00a4f2d232b27100cf3eadd93cec8a6e5c4e12c1c00663d2034dd515
+  checksum: 10/d4c0668f9482bb1454f709560c89b8d0eddb862b3c3db84e11e16a8cd0515c0f774363e2200d9ae216fccd6d9e9127dbd9562a4779ec6b0488af8c821ce0773d
   languageName: node
   linkType: hard
 
@@ -5266,29 +5311,29 @@ __metadata:
   languageName: node
   linkType: hard
 
-"qase-api-client@npm:~1.1.9":
-  version: 1.1.10
-  resolution: "qase-api-client@npm:1.1.10"
+"qase-api-client@npm:~1.1.17":
+  version: 1.1.19
+  resolution: "qase-api-client@npm:1.1.19"
   dependencies:
-    axios: "npm:^1.16.0"
+    axios: "npm:^1.20.0"
     axios-retry: "npm:^4.5.0"
-  checksum: 10/2d876bf2cf34bcf1cbdcc43acbf02edb0ce10ec15183e2d979e83e9a22b7621bc3ce263347e9c35c32eb7d5ad3ec0c238ade47fcff4d0b7797af33518ebb3546
+  checksum: 10/db9bb7706c6ae13dee68c500142eb02a8692950a06e645fddc5d39197158e339844408df9f317d0fcbcc0babf09929f651cd56220bbda72fd956ac8efd4c5cc6
   languageName: node
   linkType: hard
 
-"qase-api-v2-client@npm:~1.0.10":
-  version: 1.0.11
-  resolution: "qase-api-v2-client@npm:1.0.11"
+"qase-api-v2-client@npm:~1.0.13":
+  version: 1.0.13
+  resolution: "qase-api-v2-client@npm:1.0.13"
   dependencies:
-    axios: "npm:^1.18.1"
+    axios: "npm:^1.20.0"
     axios-retry: "npm:^4.5.0"
-  checksum: 10/fbcaeceb04eb9371c73a662d8b08296fdca0b137aa1c18e266d0464123b6ddaee2f5ae269989ed148e360988b82ff9936fe027d1dac6f4bd234799d8ca038a60
+  checksum: 10/597eec6c5866ffedcee60584f1d46d1321127fde884f54beed40f55b7b559524ee981166ba9cf691a542b60c2cb5c6e6ec968249903788da22e3baa92e6160d4
   languageName: node
   linkType: hard
 
-"qase-javascript-commons@npm:~2.9.0":
-  version: 2.9.3
-  resolution: "qase-javascript-commons@npm:2.9.3"
+"qase-javascript-commons@npm:~2.13.0":
+  version: 2.13.0
+  resolution: "qase-javascript-commons@npm:2.13.0"
   dependencies:
     ajv: "npm:^8.18.0"
     async-mutex: "npm:~0.5.0"
@@ -5298,11 +5343,11 @@ __metadata:
     lodash.merge: "npm:^4.6.2"
     lodash.mergewith: "npm:^4.6.2"
     mime-types: "npm:^2.1.35"
-    qase-api-client: "npm:~1.1.9"
-    qase-api-v2-client: "npm:~1.0.10"
+    qase-api-client: "npm:~1.1.17"
+    qase-api-v2-client: "npm:~1.0.13"
     strip-ansi: "npm:^6.0.1"
     uuid: "npm:11.1.1"
-  checksum: 10/d294ce6edce81c0ca4badcdcf1e8b74b490aaa44cdea7a5a40165c3b76fceabe58f4fc7f75d61ab4ac01bf6ca1f61fe3a125887c87cd3f26181e20927079f6c4
+  checksum: 10/9ac0b3266cf600a3732e794be879265133070969c4b9db8b2fb8c632577d27d9c59b8cc20889d3a366060447a699039a7fc64a9d4001ea1a7795342d49841e70
   languageName: node
   linkType: hard
 
@@ -5404,12 +5449,12 @@ __metadata:
   resolution: "reef-knot_playwright_test@workspace:."
   dependencies:
     "@eslint/js": "npm:10.0.1"
-    "@lidofinance/browser-service": "npm:1.12.0"
-    "@lidofinance/lido-ethereum-sdk": "npm:4.9.0"
+    "@lidofinance/browser-service": "npm:1.12.3"
+    "@lidofinance/lido-ethereum-sdk": "npm:4.11.0"
     "@lidofinance/secret-guard-reporter": "npm:1.1.0"
     "@lidofinance/wallets-testing-extensions": "npm:1.3.1"
-    "@lidofinance/wallets-testing-wallets": "npm:1.53.0"
-    "@playwright/test": "npm:^1.63.0"
+    "@lidofinance/wallets-testing-wallets": "npm:1.53.2"
+    "@playwright/test": "npm:^1.66.1"
     "@typescript/native": "npm:typescript@7.0.2"
     dotenv: "npm:^16.6.1"
     eslint: "npm:10.12.0"
@@ -5419,12 +5464,12 @@ __metadata:
     eslint-plugin-playwright: "npm:2.12.1"
     eslint-plugin-prettier: "npm:5.5.6"
     globals: "npm:17.13.0"
-    playwright-qase-reporter: "npm:2.7.0"
+    playwright-qase-reporter: "npm:2.11.0"
     prettier: "npm:3.9.6"
     typescript: "npm:@typescript/typescript6@6.0.2"
     typescript-eslint: "npm:8.71.1"
-    viem: "npm:^2.57.20"
-    zod: "npm:^4.6.6"
+    viem: "npm:^2.58.15"
+    zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
 
@@ -6405,7 +6450,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"viem@npm:^2.28.4, viem@npm:^2.57.20":
+"viem@npm:^2.28.4":
   version: 2.57.20
   resolution: "viem@npm:2.57.20"
   dependencies:
@@ -6426,6 +6471,30 @@ __metadata:
     typescript:
       optional: true
   checksum: 10/4d2074461f90c5ef9af8966623770211fbed1bdab47d83ff913b4aaab70c1d281a7664821c20459e2841b4bec9e7d55d2d1466973fa774eb71c4c75b1a2d411b
+  languageName: node
+  linkType: hard
+
+"viem@npm:^2.58.15":
+  version: 2.58.15
+  resolution: "viem@npm:2.58.15"
+  dependencies:
+    "@noble/curves": "npm:1.9.1"
+    "@noble/hashes": "npm:1.8.0"
+    "@scure/bip32": "npm:1.7.0"
+    "@scure/bip39": "npm:1.6.0"
+    abitype: "npm:1.2.3"
+    isows: "npm:1.0.7"
+    ox: "npm:0.16.9"
+    ws: "npm:8.23.1"
+  peerDependencies:
+    mppx: ">=0.17.0"
+    typescript: ">=5.0.4"
+  peerDependenciesMeta:
+    mppx:
+      optional: true
+    typescript:
+      optional: true
+  checksum: 10/20b2e1742024ecb86014268ad563ff7cdc6853f07c579bdfb0fe18d582c8dd3bed68021ac9d294f219ad9934adf062bdbd949e8847ae035db938e1c510d4b0fe
   languageName: node
   linkType: hard
 
@@ -6572,6 +6641,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ws@npm:8.23.1":
+  version: 8.23.1
+  resolution: "ws@npm:8.23.1"
+  peerDependencies:
+    bufferutil: ^4.0.1
+    utf-8-validate: ">=5.0.2"
+  peerDependenciesMeta:
+    bufferutil:
+      optional: true
+    utf-8-validate:
+      optional: true
+  checksum: 10/298cbfe36403a85d5bba2fc1dbf389c32d30b206450bfebd27ae3d2b3f137d5d67c35615e8cc027391ce7238669f0883bce32c8489c7c2f7fe724c38023d66c2
+  languageName: node
+  linkType: hard
+
 "ws@npm:^7.5.1":
   version: 7.5.11
   resolution: "ws@npm:7.5.11"
@@ -6594,9 +6678,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"zod@npm:^4.6.6":
-  version: 4.6.6
-  resolution: "zod@npm:4.6.6"
-  checksum: 10/ce628fb33400b531f48b63ad1bd9b5ab95ec3ac60d4e8025892d90af9ca5d03b168aaaf74071928345ad1b1bcd735a7d5cf33230ece7de885240bb0f2b7bb492
+"zod@npm:^4.6.7":
+  version: 4.6.7
+  resolution: "zod@npm:4.6.7"
+  checksum: 10/3ca8b8d6bb401538e59504c543db629ea7beaa775e504c3f22269b406fdffbf1431c856d59a597bf66d8487e4d2be12b03a55d76fc2c63d9f046eae1ca173bca
   languageName: node
   linkType: hard

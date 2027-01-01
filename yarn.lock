@@ -2641,15 +2641,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ledgerhq/devices@npm:8.18.0":
-  version: 8.18.0
-  resolution: "@ledgerhq/devices@npm:8.18.0"
-  dependencies:
-    semver: "npm:7.7.3"
-  checksum: 10/b2043c9330ec82af64a31030d34cf7cd19d3881f148383e451e4fc2324ecba21ba30c331d4d2bda7dc4e3bda0c2106afd7bafa5d8e4e77946d8821c1a83d1a3e
-  languageName: node
-  linkType: hard
-
 "@ledgerhq/devices@npm:8.18.1":
   version: 8.18.1
   resolution: "@ledgerhq/devices@npm:8.18.1"
@@ -2659,16 +2650,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ledgerhq/domain-service@npm:^1.8.19":
-  version: 1.9.0
-  resolution: "@ledgerhq/domain-service@npm:1.9.0"
+"@ledgerhq/devices@npm:8.19.1":
+  version: 8.19.1
+  resolution: "@ledgerhq/devices@npm:8.19.1"
   dependencies:
-    "@ledgerhq/logs": "npm:6.19.0"
-    axios: "npm:1.13.5"
+    semver: "npm:7.8.6"
+  checksum: 10/2e40cea7e5dad97ab84a5a493a44eee0009a38d2e8986833d4f3e839c9b6f81091b65049531a515660392e08a2cd4b8a55ca4d6c2447a5038e5a871a328585ce
+  languageName: node
+  linkType: hard
+
+"@ledgerhq/domain-service@npm:1.10.1":
+  version: 1.10.1
+  resolution: "@ledgerhq/domain-service@npm:1.10.1"
+  dependencies:
+    "@ledgerhq/logs": "npm:6.20.0"
+    axios: "npm:1.21.1"
     eip55: "npm:^2.1.1"
   peerDependencies:
     react: ^18.0.0 || ^19.0.0
-  checksum: 10/f0c81e7a0fc607733aaf5d45ba9cb2c1c142ddf59c8f23999993953d02ebe01577e4993d677a9ae04894d4af9337e5f3a81f5f39b9c9804843bfa03f9bc72ce1
+  checksum: 10/b74422a5e87fd6e84b0fefdde2708fa242d35cbd45aa53eaf05b21a82f006757951021649bafceec815506de68ab6e2ce8065ddba049c92036086813e97ab621
   languageName: node
   linkType: hard
 
@@ -2679,48 +2679,41 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ledgerhq/evm-tools@npm:^1.14.3":
-  version: 1.15.0
-  resolution: "@ledgerhq/evm-tools@npm:1.15.0"
+"@ledgerhq/evm-tools@npm:2.1.1":
+  version: 2.1.1
+  resolution: "@ledgerhq/evm-tools@npm:2.1.1"
   dependencies:
     "@ethersproject/constants": "npm:^5.7.0"
     "@ethersproject/hash": "npm:^5.7.0"
-    "@ledgerhq/live-env": "npm:4.1.0"
-    axios: "npm:1.13.5"
-    crypto-js: "npm:4.2.0"
-  checksum: 10/3bb02c26b331ae1e6907499221b504bbb6695b765acd541f87930e9abf5101d094a12b34b95c076c702722f4f0f0d6e250dd85df65b5e77bf2f8be29e6bc4e6b
+    "@ledgerhq/live-env": "npm:4.2.0"
+    "@noble/hashes": "npm:2.4.0"
+    axios: "npm:1.21.1"
+  checksum: 10/94a56913c696423d91edb39a1ec59da1d8d4500ba9d83115ee00b5e9c919fb0e5a4f56b5e288ad997f3d53d217c458eef84fc0d0b47e880ee225de8c88c3d91c
   languageName: node
   linkType: hard
 
-"@ledgerhq/hw-app-eth@npm:7.8.19":
-  version: 7.8.19
-  resolution: "@ledgerhq/hw-app-eth@npm:7.8.19"
+"@ledgerhq/hw-app-eth@npm:7.15.0":
+  version: 7.15.0
+  resolution: "@ledgerhq/hw-app-eth@npm:7.15.0"
   dependencies:
     "@ethersproject/abi": "npm:^5.7.0"
     "@ethersproject/rlp": "npm:^5.7.0"
     "@ethersproject/transactions": "npm:^5.7.0"
-    "@ledgerhq/domain-service": "npm:^1.8.19"
-    "@ledgerhq/evm-tools": "npm:^1.14.3"
-    "@ledgerhq/hw-transport": "npm:6.36.0"
-    "@ledgerhq/hw-transport-mocker": "npm:6.35.0"
-    "@ledgerhq/logs": "npm:6.19.0"
-    "@ledgerhq/types-live": "npm:^6.124.0"
-    axios: "npm:1.13.5"
+    "@ledgerhq/domain-service": "npm:1.10.1"
+    "@ledgerhq/evm-tools": "npm:2.1.1"
+    "@ledgerhq/hw-transport": "npm:6.37.1"
+    "@ledgerhq/hw-transport-mocker": "npm:6.36.1"
+    "@ledgerhq/logs": "npm:6.20.0"
+    "@ledgerhq/types-live": "npm:^7.0.0"
+    axios: "npm:1.21.1"
     bignumber.js: "npm:^9.1.2"
-    semver: "npm:7.7.3"
-  checksum: 10/03d93682f676b37fbc6d8559f561eb428b78673ff23fdc1b6db0519f228d57fe20c39c75406b12fb149b833be782145d837dcb5c7c000a881965c32f6c58b93a
-  languageName: node
-  linkType: hard
-
-"@ledgerhq/hw-transport-mocker@npm:6.35.0":
-  version: 6.35.0
-  resolution: "@ledgerhq/hw-transport-mocker@npm:6.35.0"
-  dependencies:
-    "@ledgerhq/hw-transport": "npm:6.36.0"
-    "@ledgerhq/logs": "npm:6.19.0"
-    events: "npm:^3.3.0"
-    rxjs: "npm:7.8.2"
-  checksum: 10/e20b98a76abf25f3f6bce95cd63e17c603c90f72fa970b4f444ab809042b55b224beaa04f2054300eca9154215f17b7e9fc71e7a580117310e1247aa4deaaad5
+    semver: "npm:7.8.5"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
+    react:
+      optional: true
+  checksum: 10/555d15ebf43b5ad28eac0e049d3b72d80b2bbc2f60509087951bdf80d08bfecf08230083a6c0a733ae8635aac0955cba1311c3e0ac86c43d47e1c0e691139ebd
   languageName: node
   linkType: hard
 
@@ -2733,6 +2726,18 @@ __metadata:
     events: "npm:^3.3.0"
     rxjs: "npm:7.8.2"
   checksum: 10/54fa14f97e186ab4dd19b3265539ba4ef66c0a55dd6156e549533020c50c4b3d397c0dfc5a970c5f75dacffa64ddafa226744be19d6841fcc8e37dae3b0dd82d
+  languageName: node
+  linkType: hard
+
+"@ledgerhq/hw-transport-mocker@npm:6.36.1":
+  version: 6.36.1
+  resolution: "@ledgerhq/hw-transport-mocker@npm:6.36.1"
+  dependencies:
+    "@ledgerhq/hw-transport": "npm:6.37.1"
+    "@ledgerhq/logs": "npm:6.20.0"
+    events: "npm:^3.3.0"
+    rxjs: "npm:7.8.2"
+  checksum: 10/8ecea34f76c061a68ca4f4e803f2cc18c74dbbecc711d54713d04e16bf320c6797123c83e120aa1736f745add6f8145b1a0c686f0cf0ba9cc0253e5bf6fa6d76
   languageName: node
   linkType: hard
 
@@ -2760,17 +2765,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ledgerhq/hw-transport@npm:6.36.0":
-  version: 6.36.0
-  resolution: "@ledgerhq/hw-transport@npm:6.36.0"
-  dependencies:
-    "@ledgerhq/devices": "npm:8.18.0"
-    "@ledgerhq/logs": "npm:6.19.0"
-    events: "npm:^3.3.0"
-  checksum: 10/6346fc49faa19909b903dce53153339d1075e7d08e3ffd7d3a95e0f6e668ded81c9e934bea195ff16521d9864efa428dd615a15403c36ee78626ec68865903ae
-  languageName: node
-  linkType: hard
-
 "@ledgerhq/hw-transport@npm:6.36.1":
   version: 6.36.1
   resolution: "@ledgerhq/hw-transport@npm:6.36.1"
@@ -2779,6 +2773,17 @@ __metadata:
     "@ledgerhq/logs": "npm:6.19.0"
     events: "npm:^3.3.0"
   checksum: 10/708b3703fc97a15db87cd32d907e274514ba087896c33ee6ac81837485c617bd3ff00984eaa4adb17885ca52f0bf979ccca0dc3e2b39a0eaa328374d297fcfe4
+  languageName: node
+  linkType: hard
+
+"@ledgerhq/hw-transport@npm:6.37.1":
+  version: 6.37.1
+  resolution: "@ledgerhq/hw-transport@npm:6.37.1"
+  dependencies:
+    "@ledgerhq/devices": "npm:8.19.1"
+    "@ledgerhq/logs": "npm:6.20.0"
+    events: "npm:^3.3.0"
+  checksum: 10/30f58165b3cfb1234af04fc916a987cd4a7aad62b4e095f21d4e4c39ddcfdd841de5c111dbb07e6c5c1560e71207cb09bc9deb7cc97f7b3abf26eb17d41902ba
   languageName: node
   linkType: hard
 
@@ -2791,10 +2796,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ledgerhq/live-env@npm:4.1.0":
-  version: 4.1.0
-  resolution: "@ledgerhq/live-env@npm:4.1.0"
-  checksum: 10/5ab9087df1164aed4106aab90022a58694e6ca51faa4f78b48a67e256927af755da82e4f8ed59531223a11ab3758cf82981e8a5d3c6dbeed38466b37165309bc
+"@ledgerhq/live-env@npm:4.2.0":
+  version: 4.2.0
+  resolution: "@ledgerhq/live-env@npm:4.2.0"
+  checksum: 10/b7f5080a19c81d66b050d54b92b4564598f389231abea49e7cefd5f25b8256eddcb33851d9416dd7954c264f18b447fbee8dc3a1e8172e5a0e64e805f32373c6
   languageName: node
   linkType: hard
 
@@ -2805,13 +2810,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ledgerhq/types-live@npm:^6.124.0":
-  version: 6.124.0
-  resolution: "@ledgerhq/types-live@npm:6.124.0"
+"@ledgerhq/logs@npm:6.20.0":
+  version: 6.20.0
+  resolution: "@ledgerhq/logs@npm:6.20.0"
+  checksum: 10/0462d769b5e07562453ac18e321e2cbbb5025d8c33c2621d4e32bf452a2fd7b2953eaab181b805b80ffb988a9db1cd25b33ef0dbbde36b1bd3f6097e26be6a21
+  languageName: node
+  linkType: hard
+
+"@ledgerhq/types-live@npm:^7.0.0":
+  version: 7.0.0
+  resolution: "@ledgerhq/types-live@npm:7.0.0"
   dependencies:
     bignumber.js: "npm:^9.1.2"
     rxjs: "npm:7.8.2"
-  checksum: 10/c9d264732d17b513e0333fe37ef9548ec9d565145d534aec90d2249eae038a34c5913d8f26cb0d1d89fb6434a7e1e872e18ff50874e1b68c0374d6e1abe3ffe2
+  checksum: 10/0d229579cc855949abbb0025def91701e1e5c241417b7f5afcfbcdeab90c35e44dc484cb32b314ca21d69ec9f8e6530f094852ed7d3d2891cafc0637d9180c8f
   languageName: node
   linkType: hard
 
@@ -2880,9 +2892,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lidofinance/lido-ethereum-sdk@npm:4.9.0":
-  version: 4.9.0
-  resolution: "@lidofinance/lido-ethereum-sdk@npm:4.9.0"
+"@lidofinance/lido-ethereum-sdk@npm:4.11.0":
+  version: 4.11.0
+  resolution: "@lidofinance/lido-ethereum-sdk@npm:4.11.0"
   dependencies:
     "@openzeppelin/merkle-tree": "npm:^1.0.8"
     blockstore-core: "npm:^5.0.4"
@@ -2892,7 +2904,7 @@ __metadata:
     multiformats: "npm:^13.4.0"
   peerDependencies:
     viem: ^2.45.0
-  checksum: 10/2b3ca9378c40d45883b406ffbae5292707bef2419e5d5feb79b19b49980ec595f3c85a619c8fb72f016afcc5de6b4488ef91cca3c59cc997004baeba275c68bc
+  checksum: 10/515e3b932c51a31d9c3eee1dfa8f20aade20f841940d78bbb9fbc915111a50a2804f8ccf16b6b9972d42a526d6a624e93f1310d1914599593954a7935708bcdb
   languageName: node
   linkType: hard
 
@@ -2909,9 +2921,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lidofinance/lido-ui@npm:^3.45.0":
-  version: 3.45.0
-  resolution: "@lidofinance/lido-ui@npm:3.45.0"
+"@lidofinance/lido-ui@npm:^3.45.3":
+  version: 3.45.3
+  resolution: "@lidofinance/lido-ui@npm:3.45.3"
   dependencies:
     "@styled-system/should-forward-prop": "npm:5.1.5"
     react-collapsed: "npm:4.2.0"
@@ -2919,14 +2931,14 @@ __metadata:
     react-toastify: "npm:7.0.4"
     react-transition-group: "npm:4"
     styled-system: "npm:5.1.5"
-    ua-parser-js: "npm:^1.0.35"
+    ua-parser-js: "npm:^2.0.10"
     use-callback-ref: "npm:1.2.5"
   peerDependencies:
     react: 16 || 17 || 18
     react-dom: 16 || 17 || 18
     react-is: 16 || 17 || 18
     styled-components: ^5.3.5
-  checksum: 10/e087bac9a42215168aa1d249dcb8378abc710eb296ed3602fcf4c701324de5ce35aac1f2169fd7b7fbbf119a3ec49b7eb6ae97e514b836f6e8b8ff612d7688d0
+  checksum: 10/5fecbbf50030f4955134628a6c427fdfad6c8bb71d605f3884a7d3ca166071e5dc849ef62a63b7fe313092a6064b7e0cf230ac8d3eb5ba1c96db6b66d64e9bd2
   languageName: node
   linkType: hard
 
@@ -3388,6 +3400,22 @@ __metadata:
   version: 1.8.0
   resolution: "@noble/hashes@npm:1.8.0"
   checksum: 10/474b7f56bc6fb2d5b3a42132561e221b0ea4f91e590f4655312ca13667840896b34195e2b53b7f097ec080a1fdd3b58d902c2a8d0fbdf51d2e238b53808a177e
+  languageName: node
+  linkType: hard
+
+"@noble/hashes@npm:2.4.0":
+  version: 2.4.0
+  resolution: "@noble/hashes@npm:2.4.0"
+  checksum: 10/88d4cdd6cef00f412a39f65bda1d24cba2264c6cacdd1c6c48d7ed66fd9be865ffb7231024fb81177975c684b8a463879b89c5ae6960370b05a546c0fd8afa2c
+  languageName: node
+  linkType: hard
+
+"@noble/post-quantum@npm:0.4.1":
+  version: 0.4.1
+  resolution: "@noble/post-quantum@npm:0.4.1"
+  dependencies:
+    "@noble/hashes": "npm:1.8.0"
+  checksum: 10/8a7c008ddf8132172ad26dc2cbdc0b14a7ba46801a494f4444dcdef1287f772259a86d7ccec270eb4eb70a1fa3c9dacd5af46c2a0e2b2a19658a62a0325c9df5
   languageName: node
   linkType: hard
 
@@ -3919,20 +3947,20 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@reef-knot/ledger-connector@workspace:packages/connectors/ledger-connector"
   dependencies:
-    "@ledgerhq/hw-app-eth": "npm:7.8.19"
-    "@ledgerhq/hw-transport": "npm:6.36.0"
+    "@ledgerhq/hw-app-eth": "npm:7.15.0"
+    "@ledgerhq/hw-transport": "npm:6.37.1"
     "@ledgerhq/hw-transport-mocker": "npm:6.35.1"
     "@ledgerhq/hw-transport-webhid": "npm:6.36.0"
     "@ledgerhq/iframe-provider": "npm:^0.4.3"
     "@types/w3c-web-hid": "npm:^1.0.7"
     build-config: "npm:*"
     happy-dom: "npm:^21.0.4"
-    viem: "npm:>=2.56"
+    viem: "npm:>=2.58"
     vitest: "npm:^4.1.12"
     wagmi: "npm:>=3.7"
   peerDependencies:
     "@tanstack/react-query": ^5.29.0
-    viem: ">=2.56"
+    viem: ">=2.58"
     wagmi: ">=3.7"
   languageName: unknown
   linkType: soft
@@ -3941,8 +3969,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@reef-knot/ui-lido-legacy@workspace:packages/ui-lido-legacy"
   dependencies:
-    "@lidofinance/lido-ui": "npm:^3.45.0"
-    "@tanstack/react-query": "npm:^5.103.2"
+    "@lidofinance/lido-ui": "npm:^3.45.3"
+    "@tanstack/react-query": "npm:^5.108.10"
     "@types/react": "npm:18.2.48"
     "@types/react-dom": "npm:18.2.17"
     "@types/react-transition-group": "npm:4.4.12"
@@ -3955,11 +3983,11 @@ __metadata:
     styled-components: "npm:^5.3.6"
     tsconfig: "npm:*"
     use-callback-ref: "npm:1.3.3"
-    viem: "npm:>=2.56"
+    viem: "npm:>=2.58"
     vitest: "npm:^4.1.12"
     wagmi: "npm:>=3.7"
   peerDependencies:
-    "@lidofinance/lido-ui": ^3.45.0
+    "@lidofinance/lido-ui": ^3.45.3
     react: ">=18"
     react-dom: ">=18"
     reef-knot: ^9
@@ -3973,7 +4001,7 @@ __metadata:
   dependencies:
     "@inline-svg-unique-id/react": "npm:^1.2.3"
     "@lidofinance/lido-app-ui": "npm:^1.16.0"
-    "@tanstack/react-query": "npm:^5.103.2"
+    "@tanstack/react-query": "npm:^5.108.10"
     "@types/react": "npm:18.2.48"
     "@types/react-dom": "npm:18.2.17"
     build-config: "npm:*"
@@ -4035,11 +4063,11 @@ __metadata:
   dependencies:
     "@reef-knot/wallets-helpers": "npm:*"
     build-config: "npm:*"
-    viem: "npm:>=2.56"
+    viem: "npm:>=2.58"
   peerDependencies:
     "@reef-knot/wallets-helpers": "*"
     "@tanstack/react-query": ^5.29.0
-    viem: ">=2.56"
+    viem: ">=2.58"
     wagmi: ">=3.7"
   languageName: unknown
   linkType: soft
@@ -4077,11 +4105,11 @@ __metadata:
   dependencies:
     "@reef-knot/wallets-helpers": "npm:*"
     build-config: "npm:*"
-    viem: "npm:>=2.56"
+    viem: "npm:>=2.58"
   peerDependencies:
     "@reef-knot/wallets-helpers": "*"
     "@tanstack/react-query": ^5.29.0
-    viem: ">=2.56"
+    viem: ">=2.58"
     wagmi: ">=3.7"
   languageName: unknown
   linkType: soft
@@ -4183,7 +4211,7 @@ __metadata:
     build-config: "npm:*"
     mipd: "npm:0.0.7"
     react: "npm:18.3.1"
-    ua-parser-js: "npm:1.0.41"
+    ua-parser-js: "npm:1.0.42"
     vitest: "npm:^4.1.12"
     wagmi: "npm:>=3.7"
   peerDependencies:
@@ -5982,25 +6010,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/query-core@npm:5.107.1":
-  version: 5.107.1
-  resolution: "@tanstack/query-core@npm:5.107.1"
-  checksum: 10/a0346fb46f2d2326409d15c7b82e818c2c85770e3624989e9f4a8ca2bd631d31fa051d176c31ef1f98487487313a5d352bf10cab1d123d5ead5461f52748cc4a
+"@tanstack/query-core@npm:5.108.10":
+  version: 5.108.10
+  resolution: "@tanstack/query-core@npm:5.108.10"
+  checksum: 10/2134cb10147e658ba6032fe98710d53dde352628c84edd46277f5653c51c29aa11f5649b67d4604f1991c329ce3d2b6c560c7a84c68636170f634e3c2c07be90
   languageName: node
   linkType: hard
 
-"@tanstack/react-query@npm:^5.103.2":
-  version: 5.107.1
-  resolution: "@tanstack/react-query@npm:5.107.1"
+"@tanstack/react-query@npm:^5.108.10":
+  version: 5.108.10
+  resolution: "@tanstack/react-query@npm:5.108.10"
   dependencies:
-    "@tanstack/query-core": "npm:5.107.1"
+    "@tanstack/query-core": "npm:5.108.10"
   peerDependencies:
     "@types/react": ^18 || ^19
     react: ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/04fc353d85fee5108ea7aec2fad558dc30429c5730ba59b8c22dd4556bafdcf9ae9fd6f22840f2ff378ec969db4d196d066592d2f98fd3eaf24c9067c1f2857f
+  checksum: 10/2d92625c39c403da65c3441a2e698bc5f24dd8dda9b845586a68b2bbc9a3088d4284e30eb1a942bfce6929eae1bd821ced2ca3f55c0467e42577add505b4e2cc
   languageName: node
   linkType: hard
 
@@ -7021,6 +7049,64 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@wagmi/connectors@npm:8.2.5":
+  version: 8.2.5
+  resolution: "@wagmi/connectors@npm:8.2.5"
+  peerDependencies:
+    "@base-org/account": ^2.5.1
+    "@coinbase/wallet-sdk": ^4.3.6
+    "@metamask/connect-evm": ^2.1.0
+    "@safe-global/safe-apps-provider": ~0.18.6
+    "@safe-global/safe-apps-sdk": ^9.1.0
+    "@wagmi/core": 3.6.10
+    "@walletconnect/ethereum-provider": ^2.21.1
+    accounts: ~0.18
+    typescript: ">=5.9.3"
+    viem: 2.x
+  peerDependenciesMeta:
+    "@base-org/account":
+      optional: true
+    "@coinbase/wallet-sdk":
+      optional: true
+    "@metamask/connect-evm":
+      optional: true
+    "@safe-global/safe-apps-provider":
+      optional: true
+    "@safe-global/safe-apps-sdk":
+      optional: true
+    "@walletconnect/ethereum-provider":
+      optional: true
+    accounts:
+      optional: true
+    typescript:
+      optional: true
+  checksum: 10/9cc4b8ee7679dd10e50a4d9c61670138dbd6cecb6c58262af368817510a3b0363aef0cc16ec1ab37689a1ab938ed979a78ab471a59a7097c1708834488ba4f50
+  languageName: node
+  linkType: hard
+
+"@wagmi/core@npm:3.6.10":
+  version: 3.6.10
+  resolution: "@wagmi/core@npm:3.6.10"
+  dependencies:
+    eventemitter3: "npm:5.0.1"
+    mipd: "npm:0.0.7"
+    zustand: "npm:5.0.0"
+  peerDependencies:
+    "@tanstack/query-core": ">=5.0.0"
+    accounts: ~0.18
+    typescript: ">=5.9.3"
+    viem: 2.x
+  peerDependenciesMeta:
+    "@tanstack/query-core":
+      optional: true
+    accounts:
+      optional: true
+    typescript:
+      optional: true
+  checksum: 10/c200c1b06b4e5b16f75c08e24525fd7cb04826b2828de8e0cd09a0afa7eb05482cfa5d79e0bd575fb1e5fc62e2477320c0411e3615e7fa01305e4b22a82fadd3
+  languageName: node
+  linkType: hard
+
 "@wagmi/core@npm:3.6.5":
   version: 3.6.5
   resolution: "@wagmi/core@npm:3.6.5"
@@ -7085,9 +7171,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@walletconnect/core@npm:2.25.0":
-  version: 2.25.0
-  resolution: "@walletconnect/core@npm:2.25.0"
+"@walletconnect/core@npm:2.26.2":
+  version: 2.26.2
+  resolution: "@walletconnect/core@npm:2.26.2"
   dependencies:
     "@walletconnect/heartbeat": "npm:1.2.2"
     "@walletconnect/jsonrpc-provider": "npm:1.0.14"
@@ -7100,13 +7186,13 @@ __metadata:
     "@walletconnect/relay-auth": "npm:1.1.0"
     "@walletconnect/safe-json": "npm:1.0.2"
     "@walletconnect/time": "npm:1.0.2"
-    "@walletconnect/types": "npm:2.25.0"
-    "@walletconnect/utils": "npm:2.25.0"
+    "@walletconnect/types": "npm:2.26.2"
+    "@walletconnect/utils": "npm:2.26.2"
     "@walletconnect/window-getters": "npm:1.0.1"
     es-toolkit: "npm:1.45.1"
     events: "npm:3.3.0"
     uint8arrays: "npm:3.1.1"
-  checksum: 10/3c626be36dfb45433e187c6d14c592a5dba094d2c5a6a9fdf3f3d37e3945f52a09efa1dabf83af65f0e7028d166e071fdddae74364d8eeef250f2c2669e661fd
+  checksum: 10/c3a622bea68fa86237f3a27788b4431cc458c66bb8716cc92a3e00948cf60e1af1b0fa04a0778a70bdaa214ad713af72178b3d6af99dd5ca2ea024a186038ca0
   languageName: node
   linkType: hard
 
@@ -7119,18 +7205,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@walletconnect/ethereum-provider@npm:^2.25.0":
-  version: 2.25.0
-  resolution: "@walletconnect/ethereum-provider@npm:2.25.0"
+"@walletconnect/ethereum-provider@npm:^2.26.2":
+  version: 2.26.2
+  resolution: "@walletconnect/ethereum-provider@npm:2.26.2"
   dependencies:
     "@reown/appkit": "npm:1.8.19"
     "@walletconnect/jsonrpc-types": "npm:1.0.4"
     "@walletconnect/keyvaluestorage": "npm:1.1.1"
-    "@walletconnect/types": "npm:2.25.0"
-    "@walletconnect/universal-provider": "npm:2.25.0"
-    "@walletconnect/utils": "npm:2.25.0"
+    "@walletconnect/types": "npm:2.26.2"
+    "@walletconnect/universal-provider": "npm:2.26.2"
+    "@walletconnect/utils": "npm:2.26.2"
     events: "npm:3.3.0"
-  checksum: 10/538c489a6358fab55972593c24d56558845004ef50d4fd8d827c907a95da68de33a928fb2db4aceb2f23d174fb05bc8a06829093b3191b79bffdad934242b7b2
+  checksum: 10/b3878a72f761a52126b23d16678c47650e547dc5827b2dca17f6769385fab841bc619f1db5d84dd778ec042c8679e4cc9fb290f23aef9155131ba1f915cb34cc
   languageName: node
   linkType: hard
 
@@ -7285,18 +7371,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@walletconnect/sign-client@npm:2.25.0":
-  version: 2.25.0
-  resolution: "@walletconnect/sign-client@npm:2.25.0"
+"@walletconnect/sign-client@npm:2.26.2":
+  version: 2.26.2
+  resolution: "@walletconnect/sign-client@npm:2.26.2"
   dependencies:
-    "@walletconnect/core": "npm:2.25.0"
+    "@walletconnect/core": "npm:2.26.2"
     "@walletconnect/jsonrpc-utils": "npm:1.0.8"
     "@walletconnect/logger": "npm:3.0.2"
     "@walletconnect/time": "npm:1.0.2"
-    "@walletconnect/types": "npm:2.25.0"
-    "@walletconnect/utils": "npm:2.25.0"
+    "@walletconnect/types": "npm:2.26.2"
+    "@walletconnect/utils": "npm:2.26.2"
     events: "npm:3.3.0"
-  checksum: 10/b6396087170a8d900eddf2773461f3cbbf0b62d26995572c9f63e7510da6e680ba07d79bbe1420b022f3ccd7ddde9d6550b26b3f70cf4bba3715ad41235456ec
+  checksum: 10/cdaaa2459be3ccac91aa5b54eb1eb7d6db8deaa080917ab8455fff72c085e24ae2627b8830a1787083dc502664b53b302e76dae60ec75b932cdac83e9163e5d3
   languageName: node
   linkType: hard
 
@@ -7323,9 +7409,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@walletconnect/types@npm:2.25.0":
-  version: 2.25.0
-  resolution: "@walletconnect/types@npm:2.25.0"
+"@walletconnect/types@npm:2.26.2":
+  version: 2.26.2
+  resolution: "@walletconnect/types@npm:2.26.2"
   dependencies:
     "@walletconnect/events": "npm:1.0.1"
     "@walletconnect/heartbeat": "npm:1.2.2"
@@ -7333,7 +7419,7 @@ __metadata:
     "@walletconnect/keyvaluestorage": "npm:1.1.1"
     "@walletconnect/logger": "npm:3.0.2"
     events: "npm:3.3.0"
-  checksum: 10/7d6964ed6ab7620c311a4082ad7124d4eaa40d36ba95047da923180b8e3253de738214884209f733ba6ce37181bc93785fc9df2b2e22d852ed83af09abde261d
+  checksum: 10/8c9747984daa4a764222df84a3162cd3195e5bbb5cefe50f0002c98161641108a7475f7bf3d98b0c2c093467c7f43029661960d4471721e12da8efbf27ad571d
   languageName: node
   linkType: hard
 
@@ -7357,9 +7443,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@walletconnect/universal-provider@npm:2.25.0":
-  version: 2.25.0
-  resolution: "@walletconnect/universal-provider@npm:2.25.0"
+"@walletconnect/universal-provider@npm:2.26.2":
+  version: 2.26.2
+  resolution: "@walletconnect/universal-provider@npm:2.26.2"
   dependencies:
     "@walletconnect/events": "npm:1.0.1"
     "@walletconnect/jsonrpc-http-connection": "npm:1.0.8"
@@ -7368,12 +7454,12 @@ __metadata:
     "@walletconnect/jsonrpc-utils": "npm:1.0.8"
     "@walletconnect/keyvaluestorage": "npm:1.1.1"
     "@walletconnect/logger": "npm:3.0.2"
-    "@walletconnect/sign-client": "npm:2.25.0"
-    "@walletconnect/types": "npm:2.25.0"
-    "@walletconnect/utils": "npm:2.25.0"
+    "@walletconnect/sign-client": "npm:2.26.2"
+    "@walletconnect/types": "npm:2.26.2"
+    "@walletconnect/utils": "npm:2.26.2"
     es-toolkit: "npm:1.45.1"
     events: "npm:3.3.0"
-  checksum: 10/ea0d6bf6da6e9f285b1e0170c1bf06c1a38ffb94177d4d2bb07b03fa46e09701d9de4d97f8a20eea826d4e977bc0558d5da12db33a6fd8ee65afa6eebdb5424d
+  checksum: 10/57617ab7cd3e56f022752985284e034039bce4e372b7f1d2d8029116a18e548daac324898d6fdfc05b9cd63dd8cec3518caf3ceef914120f1a641a1c5e855b47
   languageName: node
   linkType: hard
 
@@ -7404,9 +7490,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@walletconnect/utils@npm:2.25.0":
-  version: 2.25.0
-  resolution: "@walletconnect/utils@npm:2.25.0"
+"@walletconnect/utils@npm:2.26.2":
+  version: 2.26.2
+  resolution: "@walletconnect/utils@npm:2.26.2"
   dependencies:
     "@msgpack/msgpack": "npm:3.1.3"
     "@noble/ciphers": "npm:1.3.0"
@@ -7419,14 +7505,14 @@ __metadata:
     "@walletconnect/relay-api": "npm:1.0.11"
     "@walletconnect/relay-auth": "npm:1.1.0"
     "@walletconnect/time": "npm:1.0.2"
-    "@walletconnect/types": "npm:2.25.0"
+    "@walletconnect/types": "npm:2.26.2"
     "@walletconnect/window-getters": "npm:1.0.1"
     "@walletconnect/window-metadata": "npm:1.0.1"
     blakejs: "npm:1.2.1"
     detect-browser: "npm:5.3.0"
     ox: "npm:0.9.3"
     uint8arrays: "npm:3.1.1"
-  checksum: 10/57c1f4bc2509be01db1a1ed5d37b5891229f607cb73d55e0baaae0e471fe59d2cad8a9fad765919d5b49ece37cfe9501323f8e5b9dfa4267079acb22ecaf25fd
+  checksum: 10/8750c10903627d169a3dab55b4c9ecc465b313f68d1d97b8daf3b6a17f9afe4bc6051ef93518fe183a6c962516d2e23f776d376c6ef010c477f68ea15afbff64
   languageName: node
   linkType: hard
 
@@ -9174,13 +9260,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"crypto-js@npm:4.2.0":
-  version: 4.2.0
-  resolution: "crypto-js@npm:4.2.0"
-  checksum: 10/c7bcc56a6e01c3c397e95aa4a74e4241321f04677f9a618a8f48a63b5781617248afb9adb0629824792e7ec20ca0d4241a49b6b2938ae6f973ec4efc5c53c924
-  languageName: node
-  linkType: hard
-
 "crypto-random-string@npm:^4.0.0":
   version: 4.0.0
   resolution: "crypto-random-string@npm:4.0.0"
@@ -9459,8 +9538,8 @@ __metadata:
     "@coinbase/wallet-sdk": "npm:^4.4.0"
     "@inline-svg-unique-id/react": "npm:^1.2.3"
     "@lidofinance/lido-app-ui": "npm:1.16.0"
-    "@lidofinance/lido-ethereum-sdk": "npm:4.9.0"
-    "@lidofinance/lido-ui": "npm:^3.45.0"
+    "@lidofinance/lido-ethereum-sdk": "npm:4.11.0"
+    "@lidofinance/lido-ui": "npm:^3.45.3"
     "@metamask/connect-evm": "npm:^2.1.1"
     "@next/bundle-analyzer": "npm:^14.2.35"
     "@reef-knot/ui-lido": "npm:*"
@@ -9468,11 +9547,11 @@ __metadata:
     "@safe-global/safe-apps-provider": "npm:^0.18.6"
     "@safe-global/safe-apps-sdk": "npm:^9.1.0"
     "@svgr/webpack": "npm:^8.0.1"
-    "@tanstack/react-query": "npm:^5.103.2"
+    "@tanstack/react-query": "npm:^5.108.10"
     "@types/lodash": "npm:^4.17.27"
     "@types/node": "npm:^17.0.12"
     "@types/react": "npm:18.2.48"
-    "@walletconnect/ethereum-provider": "npm:^2.25.0"
+    "@walletconnect/ethereum-provider": "npm:^2.26.2"
     copy-to-clipboard: "npm:^3.3.3"
     fs-extra: "npm:^11.4.1"
     husky: "npm:^8.0.3"
@@ -9491,8 +9570,8 @@ __metadata:
     typechain: "npm:^8.3.0"
     typescript: "npm:@typescript/typescript6@6.0.2"
     url-loader: "npm:^4.1.1"
-    viem: "npm:2.57.20"
-    wagmi: "npm:^3.7.7"
+    viem: "npm:2.58.15"
+    wagmi: "npm:^3.7.12"
   languageName: unknown
   linkType: soft
 
@@ -14576,6 +14655,31 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ox@npm:0.16.9":
+  version: 0.16.9
+  resolution: "ox@npm:0.16.9"
+  dependencies:
+    "@adraffy/ens-normalize": "npm:^1.11.0"
+    "@noble/ciphers": "npm:^1.3.0"
+    "@noble/curves": "npm:1.9.1"
+    "@noble/hashes": "npm:^1.8.0"
+    "@noble/post-quantum": "npm:0.4.1"
+    "@scure/bip32": "npm:^1.7.0"
+    "@scure/bip39": "npm:^1.6.0"
+    abitype: "npm:^1.2.3"
+    eventemitter3: "npm:5.0.1"
+  peerDependencies:
+    fastslhdsa: ^0.1.0
+    typescript: ">=5.4.0"
+  peerDependenciesMeta:
+    fastslhdsa:
+      optional: true
+    typescript:
+      optional: true
+  checksum: 10/81327b4ca3ea443039b7f66196dda72131fd0dc110ed64fd3674398bac59f55892fbe996b103303f5ca293e1ab37377d4eec60d18dbad49428de8d48327f99c6
+  languageName: node
+  linkType: hard
+
 "ox@npm:0.6.9":
   version: 0.6.9
   resolution: "ox@npm:0.6.9"
@@ -15694,8 +15798,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "reef-knot@workspace:packages/reef-knot"
   dependencies:
-    "@ledgerhq/hw-app-eth": "npm:7.8.19"
-    "@ledgerhq/hw-transport": "npm:6.36.0"
+    "@ledgerhq/hw-app-eth": "npm:7.15.0"
+    "@ledgerhq/hw-transport": "npm:6.37.1"
     "@ledgerhq/hw-transport-webhid": "npm:6.36.0"
     "@reef-knot/ledger-connector": "npm:*"
     "@reef-knot/wallet-adapter-ambire": "npm:*"
@@ -15720,14 +15824,14 @@ __metadata:
     react: "npm:18.3.1"
     react-dom: "npm:18.3.1"
     tsconfig: "npm:*"
-    viem: "npm:>=2.56"
+    viem: "npm:>=2.58"
     vitest: "npm:^4.1.12"
     wagmi: "npm:>=3.7"
   peerDependencies:
     "@tanstack/react-query": ^5.51.1
     react: ">=18"
     react-dom: ">=18"
-    viem: ">=2.56"
+    viem: ">=2.58"
     wagmi: ">=3.7"
   languageName: unknown
   linkType: soft
@@ -16319,6 +16423,15 @@ __metadata:
   bin:
     semver: bin/semver.js
   checksum: 10/9b01d2ff11e6e4a4539b7ca3c5f280c8704cb397a28504469f2ed4f00ad2194748d756647362a9712fff30984d15772ab7f083108c2fb508e2096ae9e708f22c
+  languageName: node
+  linkType: hard
+
+"semver@npm:7.8.6":
+  version: 7.8.6
+  resolution: "semver@npm:7.8.6"
+  bin:
+    semver: bin/semver.js
+  checksum: 10/76fd62a781a9c58464e4d4b1b9c99c404063d8133fff8a0753e66b1bd826bfb720d843664e7ab1268c0fb7134d04df9f3b8788eb2f1000c509648e0eeac03921
   languageName: node
   linkType: hard
 
@@ -17720,12 +17833,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ua-parser-js@npm:1.0.41, ua-parser-js@npm:^1.0.35":
-  version: 1.0.41
-  resolution: "ua-parser-js@npm:1.0.41"
+"ua-parser-js@npm:1.0.42":
+  version: 1.0.42
+  resolution: "ua-parser-js@npm:1.0.42"
   bin:
     ua-parser-js: script/cli.js
-  checksum: 10/86f2b624ff13f5be86a7cc5172427960493c8c0f703fdc8de340d8701951a1478cdf7a76f1f510932bb25a2fce6a3e0ba750b631f026d85acdc6b2a6b0ba6138
+  checksum: 10/ee3976bbc413ccdf010b628847f715c9e1da3009ae8f9f7d72dfe5a9fa0fbe50062ef49324229aa3fff2784b48964c4fb5d980116a430788cf64ccfcd0b66ab1
   languageName: node
   linkType: hard
 
@@ -17739,6 +17852,28 @@ __metadata:
   bin:
     ua-parser-js: script/cli.js
   checksum: 10/8353e434cb334acb0449bbb587ce748c2a1b31ad0a0380575a1011696615312429ff54aaddb7f26e939e6d21f132ecccb82981f320a9a9e0306759914d4e6614
+  languageName: node
+  linkType: hard
+
+"ua-parser-js@npm:^1.0.35":
+  version: 1.0.41
+  resolution: "ua-parser-js@npm:1.0.41"
+  bin:
+    ua-parser-js: script/cli.js
+  checksum: 10/86f2b624ff13f5be86a7cc5172427960493c8c0f703fdc8de340d8701951a1478cdf7a76f1f510932bb25a2fce6a3e0ba750b631f026d85acdc6b2a6b0ba6138
+  languageName: node
+  linkType: hard
+
+"ua-parser-js@npm:^2.0.10":
+  version: 2.0.11
+  resolution: "ua-parser-js@npm:2.0.11"
+  dependencies:
+    detect-europe-js: "npm:^0.1.2"
+    is-standalone-pwa: "npm:^0.1.1"
+    ua-is-frozen: "npm:^0.1.2"
+  bin:
+    ua-parser-js: script/cli.js
+  checksum: 10/b65f1e82b07e9bcbe43112068ed7c78355efe46f27bade0d568eb9deb42dcb316e957238ff9f93527ef3722b069f64b9f2c6ff9770598fada03bde0d7cbf8eca
   languageName: node
   linkType: hard
 
@@ -18360,7 +18495,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"viem@npm:2.57.20, viem@npm:>=2.45.0, viem@npm:>=2.56, viem@npm:^2.1.1, viem@npm:^2.21.26, viem@npm:^2.27.2, viem@npm:^2.31.7":
+"viem@npm:2.58.15, viem@npm:>=2.58":
+  version: 2.58.15
+  resolution: "viem@npm:2.58.15"
+  dependencies:
+    "@noble/curves": "npm:1.9.1"
+    "@noble/hashes": "npm:1.8.0"
+    "@scure/bip32": "npm:1.7.0"
+    "@scure/bip39": "npm:1.6.0"
+    abitype: "npm:1.2.3"
+    isows: "npm:1.0.7"
+    ox: "npm:0.16.9"
+    ws: "npm:8.23.1"
+  peerDependencies:
+    mppx: ">=0.17.0"
+    typescript: ">=5.0.4"
+  peerDependenciesMeta:
+    mppx:
+      optional: true
+    typescript:
+      optional: true
+  checksum: 10/20b2e1742024ecb86014268ad563ff7cdc6853f07c579bdfb0fe18d582c8dd3bed68021ac9d294f219ad9934adf062bdbd949e8847ae035db938e1c510d4b0fe
+  languageName: node
+  linkType: hard
+
+"viem@npm:>=2.45.0, viem@npm:^2.1.1, viem@npm:^2.21.26, viem@npm:^2.27.2, viem@npm:^2.31.7":
   version: 2.57.20
   resolution: "viem@npm:2.57.20"
   dependencies:
@@ -18509,7 +18668,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"wagmi@npm:>=3.7, wagmi@npm:^3.7.7":
+"wagmi@npm:>=3.7":
   version: 3.7.7
   resolution: "wagmi@npm:3.7.7"
   dependencies:
@@ -18525,6 +18684,25 @@ __metadata:
     typescript:
       optional: true
   checksum: 10/ffa1d8e6a6e658073496175abd6106dbde400b7fb554914e5d4c52512c3fb9ba31d1ecb4187e2038aab40eeaf2aaf63390f3b1caee5b2279850451872d8a6758
+  languageName: node
+  linkType: hard
+
+"wagmi@npm:^3.7.12":
+  version: 3.7.12
+  resolution: "wagmi@npm:3.7.12"
+  dependencies:
+    "@wagmi/connectors": "npm:8.2.5"
+    "@wagmi/core": "npm:3.6.10"
+    use-sync-external-store: "npm:1.4.0"
+  peerDependencies:
+    "@tanstack/react-query": ">=5.0.0"
+    react: ">=18"
+    typescript: ">=5.9.3"
+    viem: 2.x
+  peerDependenciesMeta:
+    typescript:
+      optional: true
+  checksum: 10/3a9f642c9128ba57bd54f803861aad48adf3bae2415b1d4831cd2deef490abc2d26833c10c13bf7b3f7d0e3b46ccd413dbb71057c9965f67e23020d46a5182f5
   languageName: node
   linkType: hard
 
@@ -18831,6 +19009,21 @@ __metadata:
     utf-8-validate:
       optional: true
   checksum: 10/088411956432c8f876158409d5a285cb9ad1382f593391f51d3a599bd0a5b277f876609ebd00fc3596321c4a4c9064d6fffe1ebad960e8ea7fd9ae25324f35c2
+  languageName: node
+  linkType: hard
+
+"ws@npm:8.23.1":
+  version: 8.23.1
+  resolution: "ws@npm:8.23.1"
+  peerDependencies:
+    bufferutil: ^4.0.1
+    utf-8-validate: ">=5.0.2"
+  peerDependenciesMeta:
+    bufferutil:
+      optional: true
+    utf-8-validate:
+      optional: true
+  checksum: 10/298cbfe36403a85d5bba2fc1dbf389c32d30b206450bfebd27ae3d2b3f137d5d67c35615e8cc027391ce7238669f0883bce32c8489c7c2f7fe724c38023d66c2
   languageName: node
   linkType: hard
 
