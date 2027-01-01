@@ -41,9 +41,9 @@
     "wagmi": "^3.7.7"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.7",
+    "@babel/core": "^7.29.21",
     "@next/bundle-analyzer": "^14.2.35",
-    "@types/lodash": "^4.17.27",
+    "@types/lodash": "^4.17.28",
     "@types/node": "^17.0.12",
     "@types/react": "18.2.48",
     "husky": "^8.0.3",
